@@ -8,3 +8,5 @@
 !/firestore.rules
 !/.firebaserc
 !/README.md
+!/functions/
+/functions/node_modules/

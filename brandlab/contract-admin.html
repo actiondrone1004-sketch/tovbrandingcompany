@@ -7,8 +7,10 @@
 <meta name="referrer" content="no-referrer">
 <title>계약 관리 · 토브 파트너스</title>
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
-<!-- 온라인 계약 관리자 화면 (2026-12-04)
-     - 계약서 양식(표준 이용료 포함)은 계약서/web/contract_template.json 을 여기서 올린다 → Firestore contractTemplates/current (관리자만 읽기)
+<!-- 온라인 계약 관리자 화면 — 계약서 한 장 (2026-12-04)
+     열면 기본 계약서가 나온다 → 글을 눌러 바로 고친다 → '저장'(기본 계약서로 저장)
+     → 고객 휴대폰 번호를 넣고 '링크 만들기'(지금 내용 그대로 고객 링크) → 고객 서명(서버 함수가 시각 · IP 기록)
+     - 기본 계약서(표준 이용료 포함)는 관리자만 읽는 Firestore contractTemplates/current 에 있다
      - 이 파일은 공개 사이트에 올라간다. 금액 · 고객 정보를 코드에 넣지 않는다 -->
 <style>
 :root { --navy: #071A2D; --paper: #F7F5F0; --ink: #111111; --gold: #B99A63; --gold-deep: #8A6D3F; --rule: #DDD7CC; --muted: #5B5F66; --err: #A3261B; --ok: #1F6B3A; }
@@ -18,7 +20,7 @@ body { margin: 0; background: var(--paper); color: var(--ink); font-family: "App
 .bar { display: flex; justify-content: space-between; align-items: center; gap: 12px; max-width: 1080px; margin: 0 auto; padding: 18px 20px; font-size: .8125rem; color: var(--muted); }
 .brand { font-weight: 700; letter-spacing: .2em; color: var(--gold-deep); }
 .bar a { color: var(--ink); }
-main { max-width: 1080px; margin: 0 auto; padding: 0 16px 48px; }
+main { max-width: 1080px; margin: 0 auto; padding: 0 16px 96px; }
 .card { background: #fff; border: 1px solid var(--rule); padding: clamp(18px, 3vw, 28px); }
 .card + .card { margin-top: 16px; }
 h1 { margin: 0 0 6px; font-size: 1.375rem; }
@@ -26,58 +28,62 @@ h2 { margin: 0 0 14px; font-size: 1rem; }
 p { margin: 0 0 10px; }
 .muted { color: var(--muted); font-size: .8125rem; }
 label { display: block; margin: 0 0 4px; font-size: .8125rem; font-weight: 700; }
-input, select, textarea { width: 100%; min-height: 42px; padding: 8px 12px; border: 1px solid var(--rule); border-radius: 0; background: #fff; font: inherit; font-size: .9375rem; color: var(--ink); }
-textarea { min-height: 80px; resize: vertical; }
-input:focus, textarea:focus, select:focus { outline: none; border-color: var(--gold); box-shadow: 0 0 0 1px var(--gold); }
-input[type=checkbox] { width: 18px; min-height: 0; height: 18px; margin: 0; accent-color: var(--navy); }
-.btn { min-height: 44px; padding: 0 18px; border: 0; background: var(--navy); color: #fff; font: inherit; font-weight: 700; cursor: pointer; }
-.btn:disabled { opacity: .55; cursor: default; }
+input { width: 100%; min-height: 42px; padding: 8px 12px; border: 1px solid var(--rule); border-radius: 0; background: #fff; font: inherit; font-size: .9375rem; color: var(--ink); }
+input:focus { outline: none; border-color: var(--gold); box-shadow: 0 0 0 1px var(--gold); }
+textarea { width: 100%; min-height: 130px; padding: 8px 12px; border: 1px solid var(--rule); font: inherit; font-size: .875rem; }
+.btn { min-height: 44px; padding: 0 18px; border: 0; background: var(--navy); color: #fff; font: inherit; font-weight: 700; cursor: pointer; white-space: nowrap; }
+.btn:disabled, .ghost:disabled { opacity: .55; cursor: default; }
 .ghost { min-height: 34px; padding: 0 12px; border: 1px solid var(--ink); background: transparent; color: var(--ink); font: inherit; font-size: .78rem; font-weight: 700; cursor: pointer; white-space: nowrap; }
 .ghost:hover { background: var(--ink); color: #fff; }
 .ghost.warn { border-color: var(--err); color: var(--err); }
 .ghost.warn:hover { background: var(--err); color: #fff; }
 .row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
-.grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px 14px; }
-.s2 { grid-column: span 2; } .s4 { grid-column: 1 / -1; }
-fieldset { margin: 0 0 18px; padding: 0; border: 0; }
-legend { margin-bottom: 10px; padding: 0; font-size: .75rem; font-weight: 700; letter-spacing: .06em; color: var(--gold-deep); }
-.checks { display: flex; flex-wrap: wrap; gap: 8px 18px; }
-.checks label { display: inline-flex; align-items: center; gap: 6px; margin: 0; font-weight: 400; font-size: .9375rem; }
-.kw-row { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr) auto; gap: 8px; margin-bottom: 8px; }
-.msg { margin: 10px 0 0; font-size: .875rem; font-weight: 700; }
-.msg.err { color: var(--err); }
-.msg.ok { color: var(--ok); }
-.result { margin-top: 14px; padding: 14px 16px; border: 1px solid var(--navy); background: var(--paper); }
-.result textarea { min-height: 120px; font-size: .875rem; }
+.msg { margin: 10px 0 0; font-size: .875rem; font-weight: 700; color: var(--err); }
+.paper { padding: clamp(18px, 4vw, 48px); }
+.guide { margin: 0 0 14px; padding: 10px 14px; background: #FFF9EA; border: 1px solid #EADCB8; font-size: .8125rem; }
+.keys-ed { margin: 0; padding-left: 1.4em; }
+.keys-ed li { position: relative; padding: 6px 34px 6px 0; border-bottom: 1px solid var(--rule); }
+.keys-ed .ed { display: block; padding: 2px 4px; outline: 1px dashed #D9CBB0; }
+.keys-ed .ed:focus { outline: 2px solid var(--gold); background: #FFF9EA; }
+.keys-ed .ed-btn { position: absolute; top: 6px; right: 0; }
+.ed-btn { min-height: 26px; margin: 8px 6px 0 0; padding: 0 10px; border: 1px solid #C9BFAE; background: #fff; color: var(--navy); font: inherit; font-size: .75rem; font-weight: 700; cursor: pointer; }
+.ed-btn[data-op=del] { margin: 0; padding: 0 7px; color: var(--err); border-color: #E2C9C5; }
+.toolbar { position: sticky; bottom: 0; z-index: 5; display: flex; flex-wrap: wrap; align-items: flex-end; gap: 10px 14px; margin-top: 16px; padding: 12px 16px; background: var(--navy); color: #fff; }
+.toolbar .st { flex: 1 1 100%; font-size: .8125rem; color: #CFD6DE; }
+.toolbar label { color: #CFD6DE; font-weight: 500; }
+.toolbar .phone { flex: 1 1 200px; max-width: 260px; }
+.toolbar input { min-height: 44px; border-color: #3A4A5C; }
+.toolbar .ghost { min-height: 44px; border-color: #fff; color: #fff; }
+.toolbar .ghost:hover { background: #fff; color: var(--navy); }
+.toolbar .btn { background: var(--gold); color: var(--navy); }
+.toolbar .msg { flex: 1 1 100%; margin: 0; color: #FFB4A8; }
+.result { margin-top: 16px; padding: 16px 18px; border: 2px solid var(--navy); background: #fff; }
 .list { width: 100%; border-collapse: collapse; font-size: .875rem; }
 .list th { padding: 8px; border-bottom: 1px solid var(--ink); text-align: left; font-size: .75rem; font-weight: 500; color: var(--muted); }
 .list td { padding: 10px 8px; border-bottom: 1px solid var(--rule); vertical-align: middle; }
 .list .t-date { white-space: nowrap; color: var(--muted); font-variant-numeric: tabular-nums; }
 .badge { display: inline-block; padding: 2px 8px; border: 1px solid currentColor; font-size: .75rem; font-weight: 700; white-space: nowrap; }
 .b-sent { color: var(--gold-deep); } .b-signed { color: var(--ok); } .b-void, .b-exp { color: var(--muted); }
-.changes { margin: 8px 0 0; padding-left: 1.2em; font-size: .8125rem; color: var(--muted); }
-.paper { padding: clamp(18px, 4vw, 48px); }
-.keys { margin: 0 0 4px; padding-left: 1.2em; font-size: .875rem; }
 .sig-meta { display: grid; grid-template-columns: 8em minmax(0, 1fr); gap: 4px 12px; margin: 0; font-size: .8125rem; }
 .sig-meta dt { font-weight: 700; } .sig-meta dd { margin: 0; word-break: break-all; }
 @media (max-width: 760px) {
-  .grid { grid-template-columns: 1fr 1fr; }
   .list thead { display: none; }
   .list tr { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 4px 10px; padding: 10px 0; border-bottom: 1px solid var(--rule); }
   .list td { padding: 0; border: 0; }
   .list td.acts { grid-column: 1 / -1; }
+  .toolbar .phone { max-width: none; flex-basis: 100%; }
 }
 @page { size: A4; margin: 15mm 14mm; }
 @media print {
   body { background: #fff; }
-  body.print-viewer > *:not(main), body.print-viewer main > *:not(#viewer), body.print-viewer #viewer > .noprint { display: none !important; }
+  body.print-viewer > *:not(main), body.print-viewer main > *:not(#dash), body.print-viewer #dash > *:not(#viewer), body.print-viewer #viewer > .noprint { display: none !important; }
   body.print-viewer main { max-width: none; padding: 0; }
   body.print-viewer #viewer .card { border: 0; padding: 0; }
 }
 </style>
 </head>
 <body>
-<header class="bar"><span class="brand">토브 파트너스</span><span class="row"><span id="who"></span><a href="/#admin">사이트 관리자</a><button class="ghost" type="button" id="logout" hidden>로그아웃</button></span></header>
+<header class="bar"><span class="brand">토브 파트너스</span><span class="row"><a href="/#admin">사이트 관리자</a><button class="ghost" type="button" id="logout" hidden>로그아웃</button></span></header>
 <main>
   <section class="card" id="login-card">
     <h1>계약 관리</h1>
@@ -86,84 +92,62 @@ legend { margin-bottom: 10px; padding: 0; font-size: .75rem; font-weight: 700; l
       <input id="pw" type="password" autocomplete="current-password" style="flex:1" required>
       <button class="btn" type="submit">로그인</button>
     </form>
-    <p class="msg err" id="login-msg" role="alert" hidden></p>
+    <p class="msg" id="login-msg" role="alert" hidden></p>
   </section>
 
   <div id="dash" hidden>
-    <section class="card">
-      <h2>계약서 양식</h2>
-      <p id="tpl-state" class="muted">불러오는 중…</p>
-      <ul class="changes" id="tpl-changes" hidden></ul>
-      <div class="grid" style="margin-top:14px">
-        <div class="s2"><label for="tpl-file">양식 파일 올리기 (계약서/web/contract_template.json)</label><input id="tpl-file" type="file" accept="application/json,.json"></div>
-        <div><label for="eul-biz">을 사업자등록번호</label><input id="eul-biz" inputmode="numeric" maxlength="12" placeholder="000-00-00000"></div>
-        <div><label for="eul-addr">을 주소</label><input id="eul-addr" maxlength="200"></div>
-      </div>
-      <div class="row" style="margin-top:12px"><button class="btn" type="button" id="tpl-save">양식 저장</button></div>
-      <p class="msg" id="tpl-msg" role="status" hidden></p>
+    <!-- 기본 계약서가 없을 때만 (평소에는 보이지 않음) -->
+    <section class="card" id="missing" hidden>
+      <h2>기본 계약서가 없습니다</h2>
+      <p class="muted"><code>계약서\web\contract_base.json</code> 파일을 골라 주세요. 한 번 불러오면 저장됩니다.</p>
+      <input id="base-file" type="file" accept="application/json,.json">
+      <p class="msg" id="missing-msg" role="alert" hidden></p>
     </section>
 
-    <section class="card">
-      <h2>새 계약 링크 만들기</h2>
-      <form id="cform" novalidate>
-        <fieldset><legend>갑 · 고객사</legend><div class="grid">
-          <div class="s2"><label for="g-name">상호</label><input id="g-name" maxlength="100" required></div>
-          <div><label for="g-ceo">대표자</label><input id="g-ceo" maxlength="40" required></div>
-          <div><label for="g-phone">대표자 휴대폰 (본인 확인용)</label><input id="g-phone" type="tel" inputmode="numeric" maxlength="13" placeholder="010-0000-0000" required></div>
-        </div></fieldset>
-        <fieldset><legend>상품과 금액 (부가가치세 별도)</legend>
-          <div class="checks" id="prod-checks"></div>
-          <div class="grid" style="margin-top:12px">
-            <div class="s2" id="base-fee-box"><label for="base-fee">월 이용료 (원 · 상위 노출 제외, 추가 상품 포함)</label><input id="base-fee" inputmode="numeric" placeholder="숫자만"></div>
-          </div>
-          <div id="seo-box" hidden style="margin-top:12px">
-            <label>상위 노출 검색어와 검색어별 월 이용료 (원)</label>
-            <div id="kw-rows"></div>
-            <button class="ghost" type="button" id="kw-add">검색어 추가</button>
-          </div>
-        </fieldset>
-        <fieldset><legend>기간과 결제</legend><div class="grid">
-          <div><label for="c-start">착수일</label><input id="c-start" type="date" required></div>
-          <div><label for="c-months">계약 기간 (개월)</label><input id="c-months" type="number" min="1" max="36" value="12" required></div>
-          <div><label for="c-payday">결제일 (매월)</label><input id="c-payday" type="number" min="1" max="31" value="10" required></div>
-          <div><label for="c-days">서명 기한 (일)</label><input id="c-days" type="number" min="1" max="60" value="14" required></div>
-          <div><label for="p-bank">은행</label><input id="p-bank" maxlength="30"></div>
-          <div class="s2"><label for="p-acct">계좌번호</label><input id="p-acct" maxlength="40"></div>
-          <div><label for="p-holder">예금주</label><input id="p-holder" maxlength="40"></div>
-        </div></fieldset>
-        <fieldset><legend>을 담당자</legend><div class="grid">
-          <div><label for="e-name">성명</label><input id="e-name" maxlength="40"></div>
-          <div><label for="e-phone">연락처</label><input id="e-phone" type="tel" maxlength="13"></div>
-          <div class="s2"><label for="e-mail">이메일</label><input id="e-mail" type="email" maxlength="120"></div>
-        </div></fieldset>
-        <fieldset><legend>특약 사항 (없으면 비워 둠)</legend><textarea id="c-special" maxlength="1500"></textarea></fieldset>
-        <div class="row"><button class="ghost" type="button" id="preview" style="min-height:44px">미리보기</button><button class="btn" type="submit">계약 링크 만들기</button></div>
-        <p class="msg err" id="c-msg" role="alert" hidden></p>
-      </form>
-      <div class="result" id="result" hidden>
-        <p><b>링크를 만들었습니다.</b> 아래 안내 문구를 카카오톡이나 문자로 보내 주세요. 고객은 대표자 휴대폰 번호를 넣어야 계약서를 열 수 있습니다.</p>
-        <textarea id="r-text" readonly></textarea>
-        <div class="row" style="margin-top:8px"><button class="btn" type="button" id="r-copy">안내 문구 복사</button><button class="ghost" type="button" id="r-copy-link" style="min-height:44px">링크만 복사</button></div>
+    <div id="editor" hidden>
+      <section class="card">
+        <h2>핵심 조건 <span class="muted">(고객이 서명 전에 맨 먼저 보는 요약)</span></h2>
+        <ol class="keys-ed" id="keys-ed"></ol>
+        <button type="button" class="ed-btn" data-op="add" data-path="keyTerms">+ 줄 추가</button>
+      </section>
+      <section class="card paper">
+        <p class="guide">점선 안의 글을 누르면 바로 고칠 수 있습니다. <b>○○</b> 는 채워야 하는 칸입니다. × 는 삭제, + 는 추가입니다.</p>
+        <div id="doc-ed"></div>
+      </section>
+      <div class="toolbar">
+        <span class="st" id="ed-state"></span>
+        <div class="phone"><label for="phone">고객(대표자) 휴대폰</label><input id="phone" type="tel" inputmode="numeric" maxlength="13" placeholder="010-0000-0000"></div>
+        <button class="ghost" type="button" id="save">저장</button>
+        <button class="btn" type="button" id="send">링크 만들기</button>
+        <p class="msg" id="send-msg" role="alert" hidden></p>
       </div>
+    </div>
+
+    <section class="result" id="result" hidden>
+      <p><b>링크를 만들었습니다.</b> 아래 안내 문구를 카카오톡이나 문자로 보내 주세요. 고객은 대표자 휴대폰 번호를 넣어야 계약서를 열 수 있습니다.</p>
+      <textarea id="r-text" readonly></textarea>
+      <div class="row" style="margin-top:8px"><button class="btn" type="button" id="r-copy">안내 문구 복사</button></div>
     </section>
 
-    <section class="card">
-      <div class="row" style="justify-content:space-between;margin-bottom:10px"><h2 style="margin:0">계약 목록 <span id="count" class="muted"></span></h2><button class="ghost" type="button" id="reload">새로고침</button></div>
-      <table class="list"><thead><tr><th>만든 날</th><th>상호</th><th>상태</th><th>휴대폰</th><th></th></tr></thead><tbody id="rows"></tbody></table>
+    <section class="card" style="margin-top:16px">
+      <div class="row" style="justify-content:space-between;margin-bottom:10px"><h2 style="margin:0">보낸 계약 <span id="count" class="muted"></span></h2><button class="ghost" type="button" id="reload">새로고침</button></div>
+      <table class="list"><thead><tr><th>보낸 날</th><th>상호</th><th>상태</th><th>휴대폰</th><th></th></tr></thead><tbody id="rows"></tbody></table>
     </section>
 
     <section id="viewer" hidden></section>
   </div>
 </main>
 <script type="module">
-import { esc, won, ymdKo, kstDate, kstTime, fmtPhone, fmtBiz, bizNoOk, sha256hex, newToken, contractId, keyTerms, renderContract, ensureDocStyle } from './contract-doc.js';
+import { esc, ymdKo, kstDate, kstTime, fmtPhone, fmtBiz, bizNoOk, sha256hex, newToken, contractId, renderContract, readEditable, getPath, setPath, blankFor, ensureDocStyle } from './contract-doc.js';
 
 const FB_CONFIG = {apiKey: "AIzaSyD2hOjWklVbfvak3-vCKeLjwgqI-9qjCBw", authDomain: "tovpartners.firebaseapp.com", projectId: "tovpartners", storageBucket: "tovpartners.firebasestorage.app", messagingSenderId: "334642434466", appId: "1:334642434466:web:7cc5efb98dd758b1aea2fb"};
 const FB_SDK = 'https://www.gstatic.com/firebasejs/13.0.0/';
 const ADMIN_EMAIL = 'kswmiso0691@gmail.com';
+const SIGN_DAYS = 14;   // 서명 기한 (링크를 만든 날부터)
+const BLANK = '○○';     // 계약마다 채워야 하는 칸
+/* 내 컴퓨터에서 시험할 때만: http://localhost…/contract-admin.html?emu → 에뮬레이터 (Firestore 8180 · Auth 9199) */
 const EMU = /^(localhost|127\.0\.0\.1)$/.test(location.hostname) && new URLSearchParams(location.search).has('emu');
 const $ = s => document.querySelector(s);
-const TPL_KEYS = ['id', 'title', 'intro', 'products', 'addon', 'baseFeeNote', 'searchFeeNote', 'articles', 'closing', 'eulSign', 'eul', 'annex1', 'annex2', 'keyTerms', 'privacy', 'agree'];
 
 let F = null;
 async function fb() {
@@ -174,7 +158,8 @@ async function fb() {
   if (EMU) { fs.connectFirestoreEmulator(db, '127.0.0.1', 8180); au.connectAuthEmulator(auth, 'http://127.0.0.1:9199', { disableWarnings: true }); }
   return (F = { fs, au, db, auth });
 }
-const show = (el, text, cls) => { el.hidden = !text; el.textContent = text || ''; if (cls) el.className = 'msg ' + cls; };
+const show = (el, text) => { el.hidden = !text; el.textContent = text || ''; };
+const errText = err => (err && (err.code || err.message)) || '알 수 없는 오류';
 
 /* ---------- 로그인 ---------- */
 $('#login').addEventListener('submit', async e => {
@@ -194,15 +179,15 @@ $('#login').addEventListener('submit', async e => {
     show(msg, c === 'auth/too-many-requests' ? '시도가 많아 잠시 막혔습니다.' : /invalid|wrong|not-found/.test(c) ? '비밀번호가 맞지 않습니다.' : '연결하지 못했습니다. (' + c + ')');
   }
 });
-$('#logout').addEventListener('click', async () => { const { au, auth } = await fb(); await au.signOut(auth); location.reload(); });
+$('#logout').addEventListener('click', async () => { if (dirty && !confirm('저장하지 않은 내용이 있습니다. 로그아웃할까요?')) return; const { au, auth } = await fb(); dirty = false; await au.signOut(auth); location.reload(); });
+window.addEventListener('beforeunload', e => { if (dirty) { e.preventDefault(); e.returnValue = ''; } });
 
 async function enter() {
   $('#login-card').hidden = true;
   $('#dash').hidden = false;
   $('#logout').hidden = false;
   ensureDocStyle();
-  restoreForm();
-  await Promise.all([loadTpl(), loadList()]);
+  await Promise.all([loadDoc(), loadList()]);
 }
 (async () => {
   try {
@@ -212,253 +197,227 @@ async function enter() {
   } catch (e) { show($('#login-msg'), 'Firebase 를 불러오지 못했습니다.'); }
 })();
 function denied(err) {
-  if (err && err.code === 'permission-denied') { $('#dash').hidden = true; $('#login-card').hidden = false; show($('#login-msg'), '이 계정에는 관리자 권한이 없습니다. (permission-denied)'); return true; }
+  if (err && err.code === 'permission-denied') { alert('허용되지 않는 작업입니다. 다시 로그인해 주세요. (permission-denied)'); return true; }
   return false;
 }
 
-/* ---------- 양식 ---------- */
-let tpl = null, tplMeta = null, pendingTpl = null;
-async function loadTpl() {
+/* ---------- 기본 계약서 (화면의 계약서 한 장) ---------- */
+let doc = null, dirty = false, savedAt = null;
+const okDoc = d => d && d.v === 3 && Array.isArray(d.articles) && Array.isArray(d.summary) && d.gap && d.eul && d.annex1;
+/* 예전 양식 파일(contract_template.json)과 을 정보를 계약서 한 장으로 바꾼다. 저장하면 이 형식으로 남는다 */
+const isOldTpl = t => t && !t.v && Array.isArray(t.articles) && Array.isArray(t.keyTerms) && t.annex1 && t.eul;
+function fromOldTpl(t, m) {
+  return {
+    v: 3, title: t.title, intro: String(t.intro).replace('{gap}', ''),
+    summary: [
+      ['계약 상품', BLANK],
+      ['월 이용료', `금 ${BLANK}원 (${t.baseFeeNote})`],
+      ['상위 노출 검색어', `${BLANK} · 월 ${BLANK}원\n합계 월 ${BLANK}원 (${t.searchFeeNote})`],
+      ['계약 기간', `${BLANK}년 ${BLANK}월 ${BLANK}일부터 ${BLANK}년 ${BLANK}월 ${BLANK}일까지 (12개월)`],
+      ['착수일', `${BLANK}년 ${BLANK}월 ${BLANK}일`],
+      ['결제', `매월 10일 · 계좌이체\n${BLANK}은행 ${BLANK} · 예금주 ${BLANK}`],
+      ['세금계산서', '수신 이메일은 서명할 때 적을 수 있습니다'],
+      ['담당자', `을 ${BLANK} · ${BLANK} · ${BLANK}`],
+      ['특약 사항', '없음']
+    ],
+    keyTerms: t.keyTerms.map(k => String(k.t).replace(/\{payDay\}/g, '10').replace(/\{months\}/g, '12')),
+    articles: t.articles, closing: t.closing,
+    gap: { name: BLANK, ceo: BLANK, bizNo: '', addr: '' },
+    eul: { name: t.eul.name, ceo: t.eul.ceo, bizNo: m.eulBizNo ? fmtBiz(m.eulBizNo) : BLANK, addr: m.eulAddr || BLANK },
+    eulSign: t.eulSign, annex1: t.annex1, annex2: t.annex2 || null, privacy: t.privacy, agree: t.agree
+  };
+}
+async function loadDoc() {
   const { fs, db } = await fb();
-  try {
-    const snap = await fs.getDoc(fs.doc(db, 'contractTemplates', 'current'));
-    tplMeta = snap.exists() ? snap.data() : null;
-    try { tpl = tplMeta?.json ? JSON.parse(tplMeta.json) : null; } catch (_) { tpl = null; }
-    if (tpl && !Array.isArray(tpl.articles)) tpl = null;   // 깨진 양식은 없는 것으로
-  } catch (err) { if (denied(err)) return; throw err; }
-  $('#eul-biz').value = tplMeta?.eulBizNo ? fmtBiz(tplMeta.eulBizNo) : '';
-  $('#eul-addr').value = tplMeta?.eulAddr || '';
-  renderTplState();
-  renderProducts();
+  let snap;
+  try { snap = await fs.getDoc(fs.doc(db, 'contractTemplates', 'current')); } catch (err) { if (denied(err)) return; throw err; }
+  let d = null;
+  try { d = snap.exists() ? JSON.parse(snap.data().json || 'null') : null; } catch (_) { d = null; }
+  const old = isOldTpl(d);
+  if (old) d = fromOldTpl(d, snap.data());
+  if (!okDoc(d)) { $('#missing').hidden = false; $('#editor').hidden = true; return; }
+  doc = d;
+  savedAt = snap.data().updatedAt?.toDate?.() || null;
+  dirty = old;   // 예전 양식에서 바꾼 경우: 저장해야 새 형식으로 남는다
+  $('#missing').hidden = true;
+  $('#editor').hidden = false;
+  render();
 }
-function renderTplState() {
-  const t = pendingTpl || tpl;
-  const st = $('#tpl-state'), ch = $('#tpl-changes');
-  if (!t) { st.textContent = '아직 양식이 없습니다. 계약서/_build/build_web_template.js 로 만든 JSON 을 올려 주세요.'; ch.hidden = true; return; }
-  st.textContent = `${pendingTpl ? '올릴 양식 (아직 저장 전)' : '저장된 양식'} · ${t.id} · ${t.updated} · 조항 ${t.articles.length}개` +
-    (tplMeta?.updatedAt ? ` · 저장 ${kstTime(tplMeta.updatedAt.toDate())}` : '') +
-    (tplMeta?.eulBizNo && tplMeta?.eulAddr ? '' : ' · 을 사업자등록번호 · 주소를 넣어야 링크를 만들 수 있습니다');
-  const changes = t._changes || [];
-  ch.innerHTML = changes.length ? '<li>종이 계약서와 다른 곳 (법률 검토 전 초안)</li>' + changes.map(c => `<li>${esc(c)}</li>`).join('') : '';
-  ch.hidden = !changes.length;
-}
-$('#tpl-file').addEventListener('change', async e => {
-  const f = e.target.files[0], msg = $('#tpl-msg');
-  pendingTpl = null;
+$('#base-file').addEventListener('change', async e => {
+  const f = e.target.files[0], msg = $('#missing-msg');
   if (!f) return;
   try {
-    const t = JSON.parse(await f.text());
-    const missing = TPL_KEYS.filter(k => !(k in t));
-    if (missing.length || !Array.isArray(t.articles) || t.articles.length < 10) throw new Error('양식 파일이 아닙니다. 빠진 항목: ' + (missing.join(', ') || 'articles'));
-    pendingTpl = t;
-    show(msg, '파일을 읽었습니다. 양식 저장을 누르면 반영됩니다.', 'ok');
-  } catch (err) { show(msg, err.message, 'err'); }
-  renderTplState();
-});
-$('#tpl-save').addEventListener('click', async () => {
-  const msg = $('#tpl-msg');
-  const biz = $('#eul-biz').value.replace(/\D/g, ''), addr = $('#eul-addr').value.trim();
-  if (!pendingTpl && !tpl) return show(msg, '양식 파일을 먼저 골라 주세요.', 'err');
-  if (!bizNoOk(biz)) return show(msg, '을 사업자등록번호를 확인해 주세요.', 'err');
-  if (addr.length < 5) return show(msg, '을 주소를 입력해 주세요.', 'err');
-  try {
-    const { fs, db } = await fb();
-    const data = { eulBizNo: biz, eulAddr: addr, updatedAt: fs.serverTimestamp() };
-    if (pendingTpl) data.json = JSON.stringify(pendingTpl);
-    await fs.setDoc(fs.doc(db, 'contractTemplates', 'current'), data, { merge: true });
-    pendingTpl = null;
-    $('#tpl-file').value = '';
-    await loadTpl();
-    show(msg, '저장했습니다. 이미 보낸 계약은 바뀌지 않습니다.', 'ok');
-  } catch (err) { if (!denied(err)) show(msg, '저장하지 못했습니다. (' + (err.code || err.message) + ')', 'err'); }
+    const d = JSON.parse(await f.text());
+    if (!okDoc(d)) throw new Error('계약서 파일이 아닙니다. contract_base.json 을 골라 주세요.');
+    doc = d;
+    await saveDoc();
+    await loadDoc();
+  } catch (err) { if (!denied(err)) show(msg, err.message || errText(err)); }
 });
 
-/* ---------- 새 계약 ---------- */
-function renderProducts() {
-  const t = tpl;
-  const box = $('#prod-checks');
-  if (!t) { box.innerHTML = '<span class="muted">양식을 먼저 저장해 주세요.</span>'; return; }
-  const was = new Set([...box.querySelectorAll('input:checked')].map(i => i.value));
-  box.innerHTML = t.products.map(p => `<label><input type="checkbox" name="prod" value="${esc(p.k)}"${was.has(p.k) ? ' checked' : ''}> ${esc(p.ko)}</label>`).join('') +
-    (t.addon ? `<label><input type="checkbox" id="addon"${was.has('addon') ? ' checked' : ''} value="addon"> 추가 · ${esc(t.addon.ko)}</label>` : '');
-  box.querySelectorAll('input').forEach(i => i.addEventListener('change', syncProducts));
-  syncProducts();
+function setState() {
+  const st = dirty ? '<b>고친 내용 저장 안 함</b>' : '저장됨' + (savedAt ? ' · ' + esc(kstTime(savedAt)) : '');
+  const n = (JSON.stringify(doc).match(/○○/g) || []).length;
+  $('#ed-state').innerHTML = `기본 계약서 · ${st}${n ? ` · 채울 칸 ○○ ${n}곳` : ''}`;
 }
-function picked() { return [...document.querySelectorAll('input[name=prod]:checked')].map(i => i.value); }
-function syncProducts() {
-  const p = picked();
-  $('#seo-box').hidden = !p.includes('search');
-  $('#base-fee-box').hidden = !p.some(k => k !== 'search');
-  if (p.includes('search') && !$('#kw-rows').children.length) addKw();
+function render() {
+  const y = window.scrollY;
+  $('#keys-ed').innerHTML = doc.keyTerms.map((t, i) => `<li><span class="ed" contenteditable="plaintext-only" spellcheck="false" data-path="keyTerms.${i}" data-kind="multi">${esc(t)}</span><button type="button" class="ed-btn" data-op="del" data-path="keyTerms.${i}" title="이 줄 삭제">×</button></li>`).join('');
+  $('#doc-ed').innerHTML = renderContract(doc, null, { edit: true });
+  setState();
+  window.scrollTo(0, y);
 }
-function addKw(kw = '', fee = '') {
-  const d = document.createElement('div');
-  d.className = 'kw-row';
-  d.innerHTML = `<input class="kw" maxlength="40" placeholder="검색어 (예: 지역 + 업종)" aria-label="검색어" value="${esc(kw)}"><input class="kwfee" inputmode="numeric" placeholder="월 이용료 (원)" aria-label="검색어 월 이용료" value="${esc(fee)}"><button class="ghost warn" type="button">빼기</button>`;
-  d.querySelector('button').addEventListener('click', () => d.remove());
-  $('#kw-rows').appendChild(d);
-}
-$('#kw-add').addEventListener('click', () => addKw());
-
-/* 계좌 · 을 담당자는 이 브라우저에 기억해 둔다 (다음 계약에 다시 쓰기) */
-const REMEMBER = ['p-bank', 'p-acct', 'p-holder', 'e-name', 'e-phone', 'e-mail', 'c-payday'];
-function restoreForm() {
-  try { const v = JSON.parse(localStorage.getItem('tov-contract-form') || '{}'); REMEMBER.forEach(id => { if (v[id]) $('#' + id).value = v[id]; }); } catch (_) {}
-  if (!$('#c-start').value) $('#c-start').value = kstDate();
-}
-function rememberForm() {
-  try { localStorage.setItem('tov-contract-form', JSON.stringify(Object.fromEntries(REMEMBER.map(id => [id, $('#' + id).value.trim()])))); } catch (_) {}
-}
-const toNum = s => Number(String(s || '').replace(/[^\d]/g, '')) || 0;
-function addMonthsEnd(ymd, n) {
-  const [y, m, d] = ymd.split('-').map(Number);
-  const dt = new Date(Date.UTC(y, m - 1 + n, d));
-  dt.setUTCDate(dt.getUTCDate() - 1);
-  return dt.toISOString().slice(0, 10);
-}
-
-/* 입력값 → 계약 문서. 문제가 있으면 [필드 id, 문구] 를 던진다 */
-function compose() {
-  if (!tpl) throw ['tpl-file', '계약서 양식을 먼저 저장해 주세요.'];
-  if (!tplMeta?.eulBizNo || !tplMeta?.eulAddr) throw ['eul-biz', '을 사업자등록번호 · 주소를 저장해 주세요.'];
-  const v = id => $('#' + id).value.trim();
-  const phone = v('g-phone').replace(/\D/g, '');
-  const products = picked(), addon = !!$('#addon')?.checked;
-  if (!v('g-name')) throw ['g-name', '상호를 입력해 주세요.'];
-  if (!v('g-ceo')) throw ['g-ceo', '대표자를 입력해 주세요.'];
-  if (!/^01\d{8,9}$/.test(phone)) throw ['g-phone', '대표자 휴대폰 번호를 확인해 주세요.'];
-  if (!products.length) throw ['prod-checks', '상품을 하나 이상 골라 주세요.'];
-  if (addon && !products.some(k => k === 'allinone' || k === 'marketing')) throw ['prod-checks', '플랫폼 개발은 올인원 · 마케팅 파트너에 더하는 상품입니다.'];
-  const hasBase = products.some(k => k !== 'search');
-  const baseFee = hasBase ? toNum(v('base-fee')) : 0;
-  if (hasBase && !baseFee) throw ['base-fee', '월 이용료를 입력해 주세요.'];
-  const seo = products.includes('search') ? [...document.querySelectorAll('.kw-row')].map(r => ({ kw: r.querySelector('.kw').value.trim(), fee: toNum(r.querySelector('.kwfee').value) })).filter(r => r.kw || r.fee) : [];
-  if (products.includes('search') && (!seo.length || seo.some(r => !r.kw || !r.fee))) throw ['kw-rows', '상위 노출 검색어와 월 이용료를 모두 입력해 주세요.'];
-  const months = toNum(v('c-months')), payDay = toNum(v('c-payday')), days = toNum(v('c-days'));
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(v('c-start'))) throw ['c-start', '착수일을 골라 주세요.'];
-  if (months < 1 || months > 36) throw ['c-months', '계약 기간은 1~36개월로 입력해 주세요.'];
-  if (payDay < 1 || payDay > 31) throw ['c-payday', '결제일을 확인해 주세요.'];
-  if (days < 1 || days > 60) throw ['c-days', '서명 기한은 1~60일로 입력해 주세요.'];
-  for (const [id, l] of [['p-bank', '은행'], ['p-acct', '계좌번호'], ['p-holder', '예금주'], ['e-name', '을 담당자 성명'], ['e-phone', '을 담당자 연락처'], ['e-mail', '을 담당자 이메일']])
-    if (!v(id)) throw [id, l + '을(를) 입력해 주세요.'];
-  const body = {};
-  TPL_KEYS.filter(k => k !== 'id' && k !== 'eul').forEach(k => { body[k] = tpl[k]; });
-  const doc = {
-    ...body,
-    tpl: { id: tpl.id, updated: tpl.updated },
-    issued: kstDate(),
-    gap: { name: v('g-name'), ceo: v('g-ceo') },
-    eul: { name: tpl.eul.name, ceo: tpl.eul.ceo, bizNo: tplMeta.eulBizNo, addr: tplMeta.eulAddr, contact: { name: v('e-name'), phone: v('e-phone').replace(/\D/g, ''), email: v('e-mail') } },
-    s: { products, addon, baseFee, seo, months, start: v('c-start'), end: addMonthsEnd(v('c-start'), months), payDay,
-      bank: v('p-bank'), account: v('p-acct'), holder: v('p-holder'), special: v('c-special') }
-  };
-  return { doc, phone, days };
-}
-function formError(e) {
-  if (!Array.isArray(e)) throw e;
-  show($('#c-msg'), e[1], 'err');
-  const el = $('#' + e[0]);
-  if (el) { el.scrollIntoView({ block: 'center' }); if (el.focus) el.focus(); }
-}
-
-function viewer(html) {
-  const vw = $('#viewer');
-  vw.innerHTML = `<div class="row noprint" style="justify-content:space-between;margin:16px 0 8px"><b>미리보기 · 고객이 보는 화면</b><span class="row"><button class="ghost" type="button" id="v-print">인쇄 · PDF</button><button class="ghost" type="button" id="v-close">닫기</button></span></div>${html}`;
-  vw.hidden = false;
-  $('#v-close').addEventListener('click', () => { vw.hidden = true; vw.innerHTML = ''; });
-  $('#v-print').addEventListener('click', () => { document.body.classList.add('print-viewer'); window.print(); document.body.classList.remove('print-viewer'); });
-  vw.scrollIntoView();
-}
-$('#preview').addEventListener('click', () => {
-  show($('#c-msg'), '');
-  try {
-    const { doc } = compose();
-    viewer(`<section class="card"><h2>서명 전에 꼭 확인해 주세요</h2><ol class="keys">${keyTerms(doc).map(t => `<li>${esc(t)}</li>`).join('')}</ol></section><section class="card paper">${renderContract(doc)}</section>`);
-  } catch (e) { formError(e); }
+const editor = $('#editor');
+editor.addEventListener('input', e => {
+  const el = e.target.closest('[data-path][contenteditable]');
+  if (!el || !doc) return;
+  const v = readEditable(el);
+  setPath(doc, el.dataset.path, v);
+  // 같은 칸이 두 곳에 있으면 (갑 상호: 첫 문단 · 서명란) 함께 바꾼다
+  document.querySelectorAll(`[contenteditable][data-path="${el.dataset.path}"]`).forEach(o => { if (o !== el) o.textContent = v; });
+  dirty = true;
+  setState();
+});
+editor.addEventListener('keydown', e => {
+  const el = e.target.closest('[contenteditable]');
+  if (el && e.key === 'Enter' && (el.dataset.kind || 'text') === 'text') { e.preventDefault(); el.blur(); }
+});
+editor.addEventListener('click', e => {
+  const b = e.target.closest('.ed-btn');
+  if (!b || !doc) return;
+  const { op, path } = b.dataset;
+  if (op === 'del') {
+    const keys = path.split('.'), idx = Number(keys.pop()), arr = getPath(doc, keys.join('.'));
+    const what = typeof arr[idx] === 'string' ? arr[idx].slice(0, 50) : Array.isArray(arr[idx]) ? arr[idx].join(' · ').slice(0, 50) : '이 목록';
+    if (!confirm(`삭제할까요?\n${what}`)) return;
+    arr.splice(idx, 1);
+  } else if (op === 'delart') {
+    const i = Number(path.split('.').pop());
+    if (!confirm(`제${i + 1}조 (${doc.articles[i].t}) 를 통째로 삭제할까요? 뒤의 조 번호가 하나씩 당겨집니다.`)) return;
+    doc.articles.splice(i, 1);
+  } else if (op === 'add') {
+    getPath(doc, path).push(path === 'keyTerms' ? '새 핵심 조건을 입력하세요.' : blankFor(path));
+  } else if (op === 'addart') {
+    doc.articles.push({ t: '새 조항', p: ['새 항을 입력하세요.'] });
+  }
+  dirty = true;
+  render();
 });
 
-let lastLink = '';
-$('#cform').addEventListener('submit', async e => {
-  e.preventDefault();
-  const msg = $('#c-msg'), btn = e.currentTarget.querySelector('button[type=submit]');
-  show(msg, '');
-  let c;
-  try { c = compose(); } catch (x) { return formError(x); }
-  const { doc, phone, days } = c;
-  if (!confirm(`${doc.gap.name} 계약 링크를 만듭니다.\n대표자 휴대폰 ${fmtPhone(phone)} · 서명 기한 ${days}일`)) return;
+async function saveDoc() {
+  const { fs, db } = await fb();
+  await fs.setDoc(fs.doc(db, 'contractTemplates', 'current'), { json: JSON.stringify(doc), updatedAt: fs.serverTimestamp() });
+  dirty = false;
+  savedAt = new Date();
+  setState();
+}
+async function busy(btn, fn) {
   btn.disabled = true;
-  try {
-    const { fs, db } = await fb();
-    const token = newToken();
-    const docJson = JSON.stringify(doc);
-    const expires = new Date(new Date(kstDate(new Date(Date.now() + days * 864e5)) + 'T23:59:59+09:00').getTime());
-    await fs.setDoc(fs.doc(db, 'contracts', await contractId(token, phone)), {
-      status: 'sent', createdAt: fs.serverTimestamp(), expiresAt: fs.Timestamp.fromDate(expires),
-      token, client: doc.gap.name.slice(0, 100), phoneTail: phone.slice(-4), docJson, docHash: await sha256hex(docJson)
-    });
-    rememberForm();
-    lastLink = location.origin + '/contract.html' + (EMU ? '?emu' : '') + '#' + token;
-    $('#r-text').value = `[토브 파트너스] ${doc.gap.name} 서비스 이용 계약서입니다.\n\n아래 링크를 열고 대표자 휴대폰 번호(${fmtPhone(phone).replace(/-\d{4}-/, '-****-')})를 입력하시면 계약서를 확인하고 서명하실 수 있습니다.\n서명 기한: ${ymdKo(kstDate(expires))}\n\n${lastLink}`;
-    $('#result').hidden = false;
-    $('#result').scrollIntoView({ block: 'center' });
-    loadList();
-  } catch (err) {
-    if (!denied(err)) show(msg, '링크를 만들지 못했습니다. (' + (err.code || err.message) + ')', 'err');
-  } finally { btn.disabled = false; }
-});
-const copy = async (text, btn) => { try { await navigator.clipboard.writeText(text); const t = btn.textContent; btn.textContent = '복사했습니다'; setTimeout(() => { btn.textContent = t; }, 1500); } catch (_) { prompt('복사해 주세요', text); } };
-$('#r-copy').addEventListener('click', e => copy($('#r-text').value, e.currentTarget));
-$('#r-copy-link').addEventListener('click', e => copy(lastLink, e.currentTarget));
+  show($('#send-msg'), '');
+  try { await fn(); } catch (x) { if (typeof x === 'string') show($('#send-msg'), x); else if (!denied(x)) show($('#send-msg'), '처리하지 못했습니다. (' + errText(x) + ')'); } finally { btn.disabled = false; }
+}
+$('#save').addEventListener('click', e => busy(e.currentTarget, saveDoc));
 
-/* ---------- 목록 ---------- */
+/* 링크 만들기: 빈칸 확인 → 저장 → 지금 내용 그대로 고객 계약 문서를 만든다 (만든 뒤에는 아무도 못 고친다) */
+let lastLink = '';
+$('#send').addEventListener('click', e => busy(e.currentTarget, async () => {
+  const phone = $('#phone').value.replace(/\D/g, '');
+  if (!/^01\d{8,9}$/.test(phone)) { $('#phone').focus(); throw '고객(대표자) 휴대폰 번호를 넣어 주세요. 고객이 계약서를 열 때 씁니다.'; }
+  const blanks = [...document.querySelectorAll('#editor [contenteditable]')].filter(el => el.textContent.includes(BLANK));
+  if (blanks.length) {
+    blanks[0].scrollIntoView({ block: 'center' });
+    blanks[0].focus();
+    throw `채우지 않은 ○○ 칸이 ${blanks.length}곳 있습니다. 채운 뒤 다시 눌러 주세요.`;
+  }
+  if (!doc.gap.name.trim() || !doc.gap.ceo.trim()) throw '서명란의 갑 상호와 대표자를 채워 주세요.';
+  if (doc.gap.bizNo.trim() && !bizNoOk(doc.gap.bizNo)) throw '갑 사업자등록번호를 확인해 주세요. 모르면 비워 두세요.';
+  if (!bizNoOk(doc.eul.bizNo)) throw '서명란의 을 사업자등록번호를 확인해 주세요.';
+  const expires = new Date(kstDate(new Date(Date.now() + SIGN_DAYS * 864e5)) + 'T23:59:59+09:00');
+  if (!confirm(`${doc.gap.name} (대표자 ${doc.gap.ceo}) 계약 링크를 만듭니다.\n휴대폰 ${fmtPhone(phone)} · 서명 기한 ${ymdKo(kstDate(expires))}까지\n\n링크를 만든 뒤에는 이 고객의 계약서를 고칠 수 없습니다.`)) return;
+  await saveDoc();
+  const out = JSON.parse(JSON.stringify(doc));
+  out.issued = kstDate();
+  out.gap.bizNo = out.gap.bizNo.replace(/\D/g, '');
+  out.eul.bizNo = out.eul.bizNo.replace(/\D/g, '');
+  const docJson = JSON.stringify(out), docHash = await sha256hex(docJson);
+  const token = newToken(), id = await contractId(token, phone);
+  const { fs, db } = await fb();
+  await fs.setDoc(fs.doc(db, 'contracts', id), { status: 'sent', createdAt: fs.serverTimestamp(), expiresAt: fs.Timestamp.fromDate(expires), token, client: out.gap.name.slice(0, 100), phoneTail: phone.slice(-4), docJson, docHash });
+  lastLink = location.origin + '/contract.html' + (EMU ? '?emu' : '') + '#' + token;
+  $('#r-text').value = `[토브 파트너스] ${out.gap.name} 서비스 이용 계약서입니다.\n\n아래 링크를 열고 대표자 휴대폰 번호(뒤 4자리 ${phone.slice(-4)})를 입력하시면 계약서를 확인하고 서명하실 수 있습니다.\n서명 기한: ${ymdKo(kstDate(expires))}\n\n${lastLink}`;
+  $('#phone').value = '';
+  $('#result').hidden = false;
+  $('#result').scrollIntoView({ block: 'center' });
+  loadList();
+}));
+$('#r-copy').addEventListener('click', e => copy($('#r-text').value, e.currentTarget));
+async function copy(text, btn) { try { await navigator.clipboard.writeText(text); const t = btn.textContent; btn.textContent = '복사했습니다'; setTimeout(() => { btn.textContent = t; }, 1500); } catch (_) { prompt('복사해 주세요', text); } }
+
+/* ---------- 보낸 계약 ---------- */
 let items = [];
 async function loadList() {
   const { fs, db } = await fb();
   let snap;
   try { snap = await fs.getDocs(fs.query(fs.collection(db, 'contracts'), fs.orderBy('createdAt', 'desc'), fs.limit(300))); }
-  catch (err) { if (denied(err)) return; $('#rows').innerHTML = `<tr><td colspan="5">목록을 불러오지 못했습니다. (${esc(err.code || err.message)})</td></tr>`; return; }
+  catch (err) { if (denied(err)) return; $('#rows').innerHTML = `<tr><td colspan="5">목록을 불러오지 못했습니다. (${esc(errText(err))})</td></tr>`; return; }
   items = snap.docs.map(d => ({ id: d.id, ...d.data() }));
   $('#count').textContent = items.length + '건';
   const now = new Date();
+  const B = (act, i, label, warn) => `<button class="ghost${warn ? ' warn' : ''}" data-act="${act}" data-i="${i}">${label}</button>`;
   $('#rows').innerHTML = items.length ? items.map((it, i) => {
     const exp = it.expiresAt?.toDate?.();
+    const live = it.status === 'sent' && exp > now;
     const st = it.status === 'signed' ? `<span class="badge b-signed">서명 완료</span> <span class="muted">${esc(kstTime(it.signedAt.toDate()))}</span>`
       : it.status === 'void' ? '<span class="badge b-void">취소</span>'
-      : exp && exp <= now ? '<span class="badge b-exp">기한 지남</span>'
+      : !live ? '<span class="badge b-exp">기한 지남</span>'
       : `<span class="badge b-sent">서명 대기</span> <span class="muted">~${esc(ymdKo(kstDate(exp)))}</span>`;
-    const live = it.status === 'sent' && exp > now;
-    return `<tr><td class="t-date">${it.createdAt ? esc(kstDate(it.createdAt.toDate())) : ''}</td><td><b>${esc(it.client)}</b></td><td>${st}</td><td class="muted">***-${esc(it.phoneTail)}</td>
-      <td class="acts"><span class="row"><button class="ghost" data-act="view" data-i="${i}">보기</button>${live ? `<button class="ghost" data-act="link" data-i="${i}">링크 복사</button>` : ''}${it.status === 'sent' ? `<button class="ghost warn" data-act="void" data-i="${i}">취소</button>` : ''}${it.status !== 'signed' ? `<button class="ghost warn" data-act="del" data-i="${i}">삭제</button>` : ''}</span></td></tr>`;
-  }).join('') : '<tr><td colspan="5" class="muted">아직 만든 계약이 없습니다.</td></tr>';
+    const acts = B('view', i, '보기') + (live ? B('link', i, '링크 복사') + B('void', i, '취소', 1) : it.status !== 'signed' ? B('del', i, '삭제', 1) : '');
+    return `<tr><td class="t-date">${it.createdAt ? esc(kstDate(it.createdAt.toDate())) : ''}</td><td><b>${esc(it.client)}</b></td><td>${st}</td><td class="muted">***-${esc(it.phoneTail)}</td><td class="acts"><span class="row">${acts}</span></td></tr>`;
+  }).join('') : '<tr><td colspan="5" class="muted">아직 보낸 계약이 없습니다.</td></tr>';
 }
 $('#reload').addEventListener('click', loadList);
+
+function viewer(html) {
+  const vw = $('#viewer');
+  vw.innerHTML = `<div class="row noprint" style="justify-content:space-between;margin:16px 0 8px"><b>계약서 보기</b><span class="row"><button class="ghost" type="button" id="v-print">인쇄 · PDF</button><button class="ghost" type="button" id="v-close">닫기</button></span></div>${html}`;
+  vw.hidden = false;
+  $('#v-close').addEventListener('click', () => { vw.hidden = true; vw.innerHTML = ''; });
+  $('#v-print').addEventListener('click', () => { document.body.classList.add('print-viewer'); window.print(); document.body.classList.remove('print-viewer'); });
+  vw.scrollIntoView();
+}
 $('#rows').addEventListener('click', async e => {
   const b = e.target.closest('button[data-act]');
   if (!b) return;
   const it = items[+b.dataset.i];
   const { fs, db } = await fb();
   const ref = fs.doc(db, 'contracts', it.id);
-  if (b.dataset.act === 'view') {
-    const doc = JSON.parse(it.docJson);
+  const act = b.dataset.act;
+  if (act === 'view') {
+    const d = JSON.parse(it.docJson);
     const ok = (await sha256hex(it.docJson)) === it.docHash;
     const signed = it.status === 'signed';
-    const meta = signed ? `<section class="card"><h2>서명 정보 (관리자만 보임)</h2><dl class="sig-meta">
+    const sg = it.signer || {};
+    const meta = signed ? `<section class="card"><h2>서명 기록 (서버 기록 · 관리자만 보임)</h2><dl class="sig-meta">
       <dt>서명 시각</dt><dd>${esc(kstTime(it.signedAt.toDate()))}</dd>
-      <dt>사업자등록번호</dt><dd>${esc(fmtBiz(it.signer.bizNo))}</dd>
-      <dt>세금계산서 이메일</dt><dd>${esc(it.signer.taxEmail)}</dd>
-      <dt>담당자</dt><dd>${esc(it.signer.name)} · ${esc(fmtPhone(it.signer.phone))} · ${esc(it.signer.email)}</dd>
+      <dt>서명 방법</dt><dd>${it.signMethod === 'name' ? '이름 기재 · ' + esc(it.signName) : '서명 그림'}</dd>
+      <dt>접속 IP</dt><dd>${esc(it.signIp)}</dd>
+      <dt>전달 경로</dt><dd>${esc(it.signXff || '-')}</dd>
       <dt>브라우저</dt><dd>${esc(it.signUa)}</dd>
+      <dt>사업자등록번호</dt><dd>${esc(fmtBiz(d.gap.bizNo || sg.bizNo) || '-')}</dd>
+      <dt>사업장 주소</dt><dd>${esc(d.gap.addr || sg.addr || '-')}</dd>
+      <dt>세금계산서 이메일</dt><dd>${esc(sg.taxEmail || '-')}</dd>
+      <dt>연락처</dt><dd>${esc(sg.phone ? fmtPhone(sg.phone) : '-')}</dd>
       <dt>문서 해시 확인</dt><dd>${ok ? '일치' : '불일치 — 계약 내용이 바뀌었습니다'}</dd></dl></section>` : '';
-    viewer(`<div class="noprint">${meta}</div><section class="card paper">${renderContract(doc, signed ? { signer: it.signer, signature: it.signature, signedAt: it.signedAt.toDate(), docHash: it.docHash } : null)}</section>`);
-  } else if (b.dataset.act === 'link') {
+    viewer(`<div class="noprint">${meta}</div><section class="card paper">${renderContract(d, signed ? { signMethod: it.signMethod, signature: it.signature, signName: it.signName, signer: it.signer, signedAt: it.signedAt.toDate(), signIp: it.signIp, docHash: it.docHash } : null)}</section>`);
+  } else if (act === 'link') {
     copy(location.origin + '/contract.html' + (EMU ? '?emu' : '') + '#' + it.token, b);
-  } else if (b.dataset.act === 'void') {
+  } else if (act === 'void') {
     if (!confirm(`${it.client} 계약 링크를 취소합니다. 고객은 더 이상 서명할 수 없습니다.`)) return;
-    try { await fs.updateDoc(ref, { status: 'void', voidedAt: fs.serverTimestamp() }); } catch (err) { alert('취소하지 못했습니다. (' + (err.code || err.message) + ')'); }
+    try { await fs.updateDoc(ref, { status: 'void', voidedAt: fs.serverTimestamp() }); } catch (err) { alert('취소하지 못했습니다. (' + errText(err) + ')'); }
     loadList();
-  } else if (b.dataset.act === 'del') {
-    if (!confirm(`${it.client} 계약 링크를 삭제합니다. 되돌릴 수 없습니다.`)) return;
-    try { await fs.deleteDoc(ref); } catch (err) { alert('삭제하지 못했습니다. (' + (err.code || err.message) + ')'); }
+  } else if (act === 'del') {
+    if (!confirm(`${it.client} 계약을 목록에서 삭제합니다. 되돌릴 수 없습니다.`)) return;
+    try { await fs.deleteDoc(ref); } catch (err) { alert('삭제하지 못했습니다. (' + errText(err) + ')'); }
     loadList();
   }
 });

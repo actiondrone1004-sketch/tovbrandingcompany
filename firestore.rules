@@ -3,10 +3,11 @@ rules_version = '2';
 // 토브 파트너스 사이트 데이터 규칙
 // - inquiries : 방문자는 '새 신청 쓰기'만, 읽기 · 삭제는 관리자만
 // - daily, pageviews : 방문 집계. 방문자는 숫자를 1씩 올리기만, 읽기는 관리자만
-// - contractTemplates : 온라인 계약서 양식 (표준 이용료가 들어 있어 관리자만 읽고 쓴다)
+// - contractTemplates : 관리자 화면의 기본 계약서 (표준 이용료가 들어 있어 관리자만 읽고 쓴다)
 // - contracts : 온라인 계약 (2026-12-04). 문서 ID = sha256(링크 토큰 + ':' + 대표자 휴대폰 숫자) 64자리
 //               링크와 번호를 모두 아는 사람만 문서 하나를 열 수 있다. 목록 · 만들기 · 취소 · 삭제는 관리자만
-//               고객은 서명 기한 안에 한 번만 서명(sent → signed)할 수 있고, 계약 내용(docJson)은 아무도 고칠 수 없다
+//               링크를 만든(sent) 뒤에는 계약 내용(docJson)을 아무도 고칠 수 없다
+//               고객 서명(sent → signed)은 서버 함수 contractSign 이 서명 시각 · 접속 IP 와 함께 기록한다
 // - 관리자는 Firebase Authentication 의 관리자 계정 UID 로만 확인한다
 service cloud.firestore {
   match /databases/{database}/documents {
@@ -50,40 +51,17 @@ service cloud.firestore {
       allow read, write: if isAdmin();
     }
 
-    function isEmail(v) {
-      return str(v, 5, 120) && v.matches('^[^@ ]+@[^@ ]+[.][^@ ]+$');
-    }
-    function validSigner(s) {
-      return s is map
-        && s.keys().hasOnly(['bizNo', 'addr', 'name', 'phone', 'email', 'taxEmail'])
-        && s.keys().hasAll(['bizNo', 'addr', 'name', 'phone', 'email', 'taxEmail'])
-        && s.bizNo is string && s.bizNo.matches('^[0-9]{10}$')
-        && str(s.addr, 5, 200)
-        && str(s.name, 1, 40)
-        && s.phone is string && s.phone.matches('^0[0-9]{8,10}$')
-        && isEmail(s.email)
-        && isEmail(s.taxEmail);
-    }
-    // 고객 서명: 서명 기한 안, 아직 서명 전, 정해진 칸만, 본 문서의 해시를 확인했다는 표시와 함께
-    function isSigning() {
-      let d = request.resource.data;
-      return resource.data.status == 'sent'
-        && request.time < resource.data.expiresAt
-        && d.diff(resource.data).affectedKeys().hasOnly(['status', 'signedAt', 'signer', 'signature', 'agreements', 'signUa', 'seenHash'])
-        && d.keys().hasAll(['signedAt', 'signer', 'signature', 'agreements', 'signUa', 'seenHash'])
-        && d.status == 'signed'
-        && d.signedAt == request.time
-        && d.seenHash == resource.data.docHash
-        && d.agreements == {'contract': true, 'privacy': true, 'esign': true}
-        && validSigner(d.signer)
-        && d.signature is string && d.signature.size() < 200000
-        && d.signature.matches('^data:image/png;base64,[A-Za-z0-9+/=]+$')
-        && d.signUa is string && d.signUa.size() <= 400;
+    // 계약 문서 내용과 해시: 서버가 sha256(docJson) 을 다시 계산해 맞춰 본다
+    function validDoc(d) {
+      return str(d.docJson, 2, 300000)
+        && d.docHash == hashing.sha256(d.docJson).toHexString().lower()
+        && str(d.client, 1, 100);
     }
 
     match /contracts/{id} {
       allow get: if isAdmin() || id.matches('^[a-f0-9]{64}$');
       allow list: if isAdmin();
+      // 관리자: 링크 만들기 (지금 계약서 내용 그대로, 서명 기한 62일 안). 만든 뒤에는 내용을 아무도 고칠 수 없다
       allow create: if isAdmin()
         && id.matches('^[a-f0-9]{64}$')
         && request.resource.data.keys().hasOnly(['status', 'createdAt', 'expiresAt', 'token', 'client', 'phoneTail', 'docJson', 'docHash'])
@@ -94,17 +72,15 @@ service cloud.firestore {
         && request.resource.data.expiresAt > request.time
         && request.resource.data.expiresAt < request.time + duration.value(62, 'd')
         && request.resource.data.token is string && request.resource.data.token.matches('^[A-Za-z0-9_-]{32}$')
-        && str(request.resource.data.client, 1, 100)
         && request.resource.data.phoneTail is string && request.resource.data.phoneTail.matches('^[0-9]{4}$')
-        && str(request.resource.data.docJson, 2, 300000)
-        && request.resource.data.docHash == hashing.sha256(request.resource.data.docJson).toHexString().lower();
+        && validDoc(request.resource.data);
       // 관리자: 서명 전 링크 취소만
       allow update: if isAdmin()
         && resource.data.status == 'sent'
         && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'voidedAt'])
         && request.resource.data.status == 'void'
         && request.resource.data.voidedAt == request.time;
-      allow update: if isSigning();
+      // 고객 서명은 서버 함수(functions/index.js contractSign)만 기록한다. 브라우저에서 직접 고치는 길은 없다
       allow delete: if isAdmin() && resource.data.status != 'signed';
     }
 
