@@ -1,0 +1,328 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<title>서비스 이용 계약서 · 토브 파트너스</title>
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<!-- 온라인 계약 서명 (2026-12-04)
+     관리자 화면(contract-admin.html)이 고객마다 contract.html#토큰 링크를 만든다. 토큰은 # 뒤에 있어 서버로 전송되지 않는다.
+     링크 + 대표자 휴대폰 번호로 문서 ID(sha256)를 만들어야 계약서를 열 수 있다. 서명은 한 번만 할 수 있다 (firestore.rules) -->
+<style>
+:root { --navy: #071A2D; --paper: #F7F5F0; --ink: #111111; --gold: #B99A63; --gold-deep: #8A6D3F; --rule: #DDD7CC; --muted: #5B5F66; --err: #A3261B; }
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html { -webkit-text-size-adjust: 100%; }
+body { margin: 0; background: var(--paper); color: var(--ink);
+  font-family: "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", system-ui, sans-serif; line-height: 1.7; word-break: keep-all; }
+.bar { display: flex; justify-content: space-between; align-items: center; max-width: 880px; margin: 0 auto; padding: 18px 20px; font-size: .8125rem; color: var(--muted); }
+.brand { font-weight: 700; letter-spacing: .2em; color: var(--gold-deep); }
+main { max-width: 880px; margin: 0 auto; padding: 0 16px 40px; }
+.card { background: #fff; border: 1px solid var(--rule); padding: clamp(22px, 4vw, 40px); }
+.card + .card { margin-top: 16px; }
+.narrow { max-width: 460px; margin: 8vh auto 0; }
+h1 { margin: 0 0 10px; font-size: 1.375rem; line-height: 1.45; letter-spacing: -.02em; }
+h2 { margin: 0 0 14px; font-size: 1.125rem; letter-spacing: -.01em; }
+p { margin: 0 0 12px; }
+.muted { color: var(--muted); font-size: .875rem; }
+label { display: block; margin: 0 0 6px; font-size: .875rem; font-weight: 700; }
+input[type=text], input[type=tel], input[type=email] { width: 100%; min-height: 48px; padding: 10px 14px; border: 1px solid var(--rule); border-radius: 0; background: #fff; font: inherit; font-size: 1rem; color: var(--ink); }
+input:focus { outline: none; border-color: var(--gold); box-shadow: 0 0 0 1px var(--gold); }
+input[readonly] { background: var(--paper); color: var(--muted); }
+.btn { display: inline-flex; align-items: center; justify-content: center; width: 100%; min-height: 52px; margin-top: 14px; padding: 0 20px; border: 0; background: var(--navy); color: #fff; font: inherit; font-weight: 700; font-size: 1rem; cursor: pointer; }
+.btn:disabled { opacity: .55; cursor: default; }
+.btn:focus-visible, .ghost:focus-visible, input[type=checkbox]:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
+.ghost { min-height: 40px; padding: 0 14px; border: 1px solid var(--ink); background: transparent; color: var(--ink); font: inherit; font-size: .875rem; font-weight: 700; cursor: pointer; }
+.err { margin: 12px 0 0; color: var(--err); font-size: .875rem; font-weight: 700; }
+.meta { display: flex; flex-wrap: wrap; gap: 4px 18px; margin: 0; color: var(--muted); font-size: .875rem; }
+.meta b { color: var(--ink); }
+.steps { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin: 22px 0 0; padding: 0; list-style: none; counter-reset: st; }
+.steps li { padding: 10px 12px; border-top: 2px solid var(--navy); font-size: .8125rem; font-weight: 700; counter-increment: st; }
+.steps li::before { content: counter(st) ". "; color: var(--gold-deep); }
+.keys { margin: 0; padding: 0; list-style: none; counter-reset: k; }
+.keys li { position: relative; padding: 10px 0 10px 34px; border-bottom: 1px solid var(--rule); counter-increment: k; }
+.keys li::before { content: counter(k); position: absolute; left: 0; top: 11px; width: 22px; height: 22px; border-radius: 50%; background: var(--navy); color: #fff; font-size: .75rem; font-weight: 700; line-height: 22px; text-align: center; }
+.paper { padding: clamp(20px, 5vw, 56px); }
+.grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px 16px; }
+.grid2 .full { grid-column: 1 / -1; }
+fieldset { margin: 0 0 22px; padding: 0; border: 0; }
+legend { margin-bottom: 12px; padding: 0; font-size: .8125rem; font-weight: 700; letter-spacing: .06em; color: var(--gold-deep); }
+.hint { margin: 4px 0 0; color: var(--muted); font-size: .8125rem; }
+.same { display: inline-flex; align-items: center; gap: 6px; margin-top: 6px; font-size: .8125rem; font-weight: 400; color: var(--muted); }
+.pv { display: grid; grid-template-columns: 6em minmax(0, 1fr); gap: 6px 12px; margin: 0 0 14px; padding: 14px 16px; background: var(--paper); font-size: .8125rem; }
+.pv dt { font-weight: 700; }
+.pv dd { margin: 0; }
+.chk { display: grid; grid-template-columns: 22px minmax(0, 1fr); gap: 10px; align-items: start; margin: 0 0 10px; padding: 12px 14px; border: 1px solid var(--rule); font-size: .9375rem; font-weight: 400; cursor: pointer; }
+.chk input { width: 20px; height: 20px; margin: 3px 0 0; accent-color: var(--navy); }
+.chk b { color: var(--err); font-weight: 700; }
+.pad-wrap { position: relative; border: 1px solid var(--ink); background: #fff; }
+.pad-wrap canvas { display: block; width: 100%; height: 190px; touch-action: none; cursor: crosshair; }
+.pad-wrap .ph { position: absolute; inset: 0; display: grid; place-items: center; color: #B5AFA3; font-size: .9375rem; pointer-events: none; }
+.pad-wrap .line { position: absolute; left: 7%; right: 7%; bottom: 44px; border-bottom: 1px dashed var(--rule); pointer-events: none; }
+.pad-tools { display: flex; justify-content: space-between; align-items: center; margin-top: 8px; }
+.done { border-color: var(--navy); }
+.done h1 { color: var(--navy); }
+.actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+.actions .btn { width: auto; margin: 0; }
+.foot { max-width: 880px; margin: 0 auto; padding: 0 20px 32px; color: var(--muted); font-size: .8125rem; }
+.nw { white-space: nowrap; }
+@media (max-width: 560px) {
+  .grid2 { grid-template-columns: 1fr; }
+  .steps { grid-template-columns: 1fr; gap: 0; }
+  .steps li { border-top: 0; border-left: 2px solid var(--navy); padding: 4px 10px; }
+  .pv { grid-template-columns: 1fr; gap: 0; }
+  .pv dd { margin-bottom: 6px; }
+}
+@page { size: A4; margin: 15mm 14mm; }
+@media print {
+  body { background: #fff; }
+  .bar, .foot, .noprint { display: none !important; }
+  main { max-width: none; padding: 0; }
+  .card { border: 0; padding: 0; }
+}
+</style>
+</head>
+<body>
+<header class="bar noprint"><span class="brand">토브 파트너스</span><span>온라인 계약</span></header>
+<main id="app" aria-live="polite">
+  <section class="card narrow"><h1>계약서를 불러오고 있습니다…</h1></section>
+</main>
+<p class="foot">토브 파트너스 · 문의 <span class="nw">010-3440-0416</span></p>
+<script type="module">
+import { esc, ymdKo, kstDate, kstTime, fmtPhone, bizNoOk, sha256hex, contractId, keyTerms, renderContract, ensureDocStyle } from './contract-doc.js';
+
+const FB_CONFIG = {apiKey: "AIzaSyD2hOjWklVbfvak3-vCKeLjwgqI-9qjCBw", authDomain: "tovpartners.firebaseapp.com", projectId: "tovpartners", storageBucket: "tovpartners.firebasestorage.app", messagingSenderId: "334642434466", appId: "1:334642434466:web:7cc5efb98dd758b1aea2fb"};
+const FB_SDK = 'https://www.gstatic.com/firebasejs/13.0.0/';
+/* 내 컴퓨터에서 시험할 때만: http://localhost…/contract.html?emu#토큰 → Firestore 에뮬레이터 (8180 · 9199 포트) */
+const EMU = /^(localhost|127\.0\.0\.1)$/.test(location.hostname) && new URLSearchParams(location.search).has('emu');
+const CONTACT = '담당자에게 연락하시거나 <span class="nw">010-3440-0416</span>으로 문의해 주세요.';
+const app = document.getElementById('app');
+const $ = s => document.querySelector(s);
+const token = decodeURIComponent(location.hash.slice(1));
+
+let fs = null, db = null;
+async function firestore() {
+  if (db) return;
+  const [appMod, fsMod] = await Promise.all([import(FB_SDK + 'firebase-app.js'), import(FB_SDK + 'firebase-firestore.js')]);
+  fs = fsMod;
+  db = fs.getFirestore(appMod.initializeApp(FB_CONFIG));
+  if (EMU) fs.connectFirestoreEmulator(db, '127.0.0.1', 8180);
+}
+
+function message(title, body) {
+  app.innerHTML = `<section class="card narrow"><h1>${title}</h1><p>${body}</p></section>`;
+}
+
+/* 1) 휴대폰 번호 확인 */
+let tries = 0;
+function gate() {
+  app.innerHTML = `<section class="card narrow">
+    <h1>계약서 열기</h1>
+    <p class="muted">본인 확인을 위해 계약하실 대표자의 휴대폰 번호를 입력해 주세요. 링크와 번호가 모두 맞아야 계약서가 열립니다.</p>
+    <form id="gate" novalidate>
+      <label for="g-phone">대표자 휴대폰 번호</label>
+      <input id="g-phone" type="tel" inputmode="numeric" autocomplete="tel" placeholder="010-0000-0000" maxlength="13" required>
+      <button class="btn" type="submit">계약서 열기</button>
+      <p class="err" id="g-err" role="alert" hidden></p>
+    </form>
+  </section>`;
+  const input = $('#g-phone');
+  input.focus();
+  $('#gate').addEventListener('submit', async e => {
+    e.preventDefault();
+    const err = $('#g-err'), btn = e.currentTarget.querySelector('button');
+    const phone = input.value.replace(/\D/g, '');
+    err.hidden = true;
+    if (!/^01\d{8,9}$/.test(phone)) { err.textContent = '휴대폰 번호를 확인해 주세요. (예: 010-1234-5678)'; err.hidden = false; return; }
+    if (tries >= 10) { err.innerHTML = '여러 번 맞지 않았습니다. ' + CONTACT; err.hidden = false; return; }
+    tries++;
+    btn.disabled = true;
+    btn.textContent = '확인하고 있습니다…';
+    try {
+      await firestore();
+      const ref = fs.doc(db, 'contracts', await contractId(token, phone));
+      const snap = await fs.getDoc(ref);
+      if (!snap.exists()) { err.textContent = '링크와 휴대폰 번호가 맞지 않습니다. 계약서를 받은 번호인지 확인해 주세요.'; err.hidden = false; return; }
+      await open(ref, snap.data());
+    } catch (x) {
+      console.error(x);
+      err.innerHTML = '지금은 계약서를 불러오지 못했습니다. 잠시 후 다시 시도해 주세요. ' + CONTACT;
+      err.hidden = false;
+    } finally {
+      btn.disabled = false;
+      btn.textContent = '계약서 열기';
+    }
+  });
+}
+
+/* 2) 상태별 화면 */
+async function open(ref, v) {
+  if (typeof v.docJson !== 'string' || await sha256hex(v.docJson) !== v.docHash) return message('계약서를 확인하지 못했습니다.', '계약서 내용이 서명 링크를 만든 때와 다릅니다. ' + CONTACT);
+  const doc = JSON.parse(v.docJson);
+  ensureDocStyle();
+  if (v.status === 'signed') return signedView(doc, v);
+  if (v.status === 'void') return message('취소된 계약 링크입니다.', '이 링크로는 서명할 수 없습니다. ' + CONTACT);
+  const exp = v.expiresAt.toDate();
+  if (exp <= new Date()) return message('서명 기한이 지났습니다.', `이 링크의 서명 기한은 ${ymdKo(kstDate(exp))}까지였습니다. 새 링크가 필요하면 ${CONTACT}`);
+  signView(ref, doc, v, exp);
+}
+
+function signView(ref, doc, v, exp) {
+  app.innerHTML = `
+  <section class="card">
+    <h1>${esc(doc.gap.name)} · ${esc(doc.title)}</h1>
+    <p class="meta"><span>보낸 곳 <b>토브 파트너스</b></span><span>보낸 날 <b>${ymdKo(doc.issued)}</b></span><span>서명 기한 <b>${ymdKo(kstDate(exp))}</b></span></p>
+    <ol class="steps" aria-label="진행 순서"><li>핵심 조건 확인</li><li>계약서 전문 읽기</li><li>정보 입력 · 서명</li></ol>
+  </section>
+  <section class="card">
+    <h2>서명 전에 꼭 확인해 주세요</h2>
+    <ol class="keys">${keyTerms(doc).map(t => `<li>${esc(t)}</li>`).join('')}</ol>
+  </section>
+  <section class="card paper" aria-label="계약서 전문">${renderContract(doc)}</section>
+  <section class="card noprint">
+    <h2>정보 입력과 서명</h2>
+    <form id="sign" novalidate>
+      <fieldset><legend>갑 · 고객사</legend><div class="grid2">
+        <div><label for="f-name">상호</label><input id="f-name" type="text" value="${esc(doc.gap.name)}" readonly></div>
+        <div><label for="f-ceo">대표자</label><input id="f-ceo" type="text" value="${esc(doc.gap.ceo)}" readonly></div>
+        <div><label for="f-biz">사업자등록번호</label><input id="f-biz" type="text" inputmode="numeric" placeholder="000-00-00000" maxlength="12" autocomplete="off" required></div>
+        <div class="full"><label for="f-addr">사업장 주소</label><input id="f-addr" type="text" maxlength="200" autocomplete="street-address" required></div>
+      </div><p class="hint">상호나 대표자가 다르면 서명하지 마시고 담당자에게 알려 주세요.</p></fieldset>
+      <fieldset><legend>담당자 · 세금계산서</legend><div class="grid2">
+        <div><label for="f-cname">담당자 성명</label><input id="f-cname" type="text" maxlength="40" autocomplete="name" required></div>
+        <div><label for="f-cphone">담당자 연락처</label><input id="f-cphone" type="tel" inputmode="numeric" maxlength="13" autocomplete="tel" required></div>
+        <div class="full"><label for="f-cmail">담당자 이메일</label><input id="f-cmail" type="email" maxlength="120" autocomplete="email" required></div>
+        <div class="full"><label for="f-tax">세금계산서 수신 이메일</label><input id="f-tax" type="email" maxlength="120" required>
+          <label class="same"><input type="checkbox" id="f-same"> 담당자 이메일과 같음</label></div>
+      </div></fieldset>
+      <fieldset><legend>동의</legend>
+        <dl class="pv">${doc.privacy.map(([k, t]) => `<dt>${esc(k)}</dt><dd>${esc(t)}</dd>`).join('')}</dl>
+        <label class="chk"><input type="checkbox" id="a-contract"><span><b>[필수]</b> ${esc(doc.agree.contract)}</span></label>
+        <label class="chk"><input type="checkbox" id="a-privacy"><span><b>[필수]</b> ${esc(doc.agree.privacy)}</span></label>
+        <label class="chk"><input type="checkbox" id="a-esign"><span><b>[필수]</b> ${esc(doc.agree.esign)}</span></label>
+      </fieldset>
+      <fieldset><legend>대표자 서명</legend>
+        <div class="pad-wrap"><canvas id="pad" aria-label="서명 칸. 손가락이나 마우스로 서명을 그려 주세요."></canvas><span class="line"></span><span class="ph" id="pad-ph">여기에 ${esc(doc.gap.ceo)} 대표자 서명을 그려 주세요</span></div>
+        <div class="pad-tools"><span class="muted">손가락이나 마우스로 그립니다.</span><button class="ghost" type="button" id="pad-clear">다시 쓰기</button></div>
+      </fieldset>
+      <button class="btn" type="submit">서명하고 계약하기</button>
+      <p class="err" id="s-err" role="alert" hidden></p>
+      <p class="hint">서명하면 계약이 체결되며, 서명한 뒤에는 고칠 수 없습니다.</p>
+    </form>
+  </section>`;
+
+  const pad = signaturePad($('#pad'), () => { $('#pad-ph').hidden = true; });
+  $('#pad-clear').addEventListener('click', () => { pad.clear(); $('#pad-ph').hidden = false; });
+  $('#f-same').addEventListener('change', e => { if (e.target.checked) $('#f-tax').value = $('#f-cmail').value; });
+  $('#f-cmail').addEventListener('input', () => { if ($('#f-same').checked) $('#f-tax').value = $('#f-cmail').value; });
+
+  $('#sign').addEventListener('submit', async e => {
+    e.preventDefault();
+    const err = $('#s-err'), btn = e.currentTarget.querySelector('button[type=submit]');
+    const val = id => $('#' + id).value.trim();
+    const isMail = s => /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(s) && s.length <= 120;
+    const signer = {
+      bizNo: val('f-biz').replace(/\D/g, ''), addr: val('f-addr'), name: val('f-cname'),
+      phone: val('f-cphone').replace(/\D/g, ''), email: val('f-cmail'), taxEmail: val('f-tax')
+    };
+    const problems = [];
+    if (!bizNoOk(signer.bizNo)) problems.push(['f-biz', '사업자등록번호 10자리를 확인해 주세요.']);
+    if (signer.addr.length < 5) problems.push(['f-addr', '사업장 주소를 입력해 주세요.']);
+    if (!signer.name) problems.push(['f-cname', '담당자 성명을 입력해 주세요.']);
+    if (!/^0\d{8,10}$/.test(signer.phone)) problems.push(['f-cphone', '담당자 연락처를 확인해 주세요.']);
+    if (!isMail(signer.email)) problems.push(['f-cmail', '담당자 이메일을 확인해 주세요.']);
+    if (!isMail(signer.taxEmail)) problems.push(['f-tax', '세금계산서 수신 이메일을 확인해 주세요.']);
+    if (!['a-contract', 'a-privacy', 'a-esign'].every(id => $('#' + id).checked)) problems.push(['a-contract', '필수 동의 세 가지에 모두 체크해 주세요.']);
+    if (!pad.hasInk()) problems.push(['pad', '서명 칸에 대표자 서명을 그려 주세요.']);
+    err.hidden = true;
+    if (problems.length) {
+      err.textContent = problems[0][1];
+      err.hidden = false;
+      $('#' + problems[0][0]).focus();
+      return;
+    }
+    const signature = pad.toDataURL();
+    if (signature.length > 190000) { err.textContent = '서명 그림이 너무 큽니다. 다시 쓰기를 누르고 조금 작게 그려 주세요.'; err.hidden = false; return; }
+    if (!confirm(`${doc.gap.name} · ${doc.title}에 서명합니다.\n서명하면 계약이 체결되고, 서명한 뒤에는 고칠 수 없습니다.`)) return;
+    btn.disabled = true;
+    btn.textContent = '서명을 저장하고 있습니다…';
+    try {
+      await fs.updateDoc(ref, {
+        status: 'signed', signedAt: fs.serverTimestamp(), signer, signature,
+        agreements: { contract: true, privacy: true, esign: true },
+        signUa: navigator.userAgent.slice(0, 400), seenHash: v.docHash
+      });
+      const snap = await fs.getDoc(ref);
+      signedView(doc, snap.data(), true);
+      window.scrollTo(0, 0);
+    } catch (x) {
+      console.error(x);
+      // 다른 창에서 이미 서명한 경우
+      try { const s = await fs.getDoc(ref); if (s.data()?.status === 'signed') { signedView(doc, s.data(), true); return; } } catch (_) {}
+      err.innerHTML = '서명을 저장하지 못했습니다. 서명 기한이 지났거나 연결이 끊겼을 수 있습니다. ' + CONTACT;
+      err.hidden = false;
+      btn.disabled = false;
+      btn.textContent = '서명하고 계약하기';
+    }
+  });
+}
+
+function signedView(doc, v, fresh) {
+  const signedAt = v.signedAt?.toDate?.() || new Date();
+  app.innerHTML = `
+  <section class="card done noprint">
+    <h1>${fresh ? '서명이 끝났습니다. 계약이 체결되었습니다.' : '서명이 끝난 계약서입니다.'}</h1>
+    <p>서명 시각 <b>${esc(kstTime(signedAt))}</b> (한국 시간)</p>
+    <p class="muted">아래 버튼으로 계약서를 PDF로 저장해 보관해 주세요. 인쇄 창에서 대상을 'PDF로 저장'으로 고르면 됩니다. 이 링크와 휴대폰 번호로 언제든 다시 열 수 있습니다.</p>
+    <div class="actions"><button class="btn" type="button" id="print">PDF로 저장 · 인쇄</button></div>
+  </section>
+  <section class="card paper" aria-label="서명한 계약서">${renderContract(doc, { signer: v.signer, signature: v.signature, signedAt, docHash: v.docHash })}</section>`;
+  $('#print').addEventListener('click', () => window.print());
+  document.title = `${doc.gap.name} · ${doc.title} (서명 완료)`;
+}
+
+/* 서명 칸: 손가락 · 펜 · 마우스. 그린 선만 투명 배경 PNG 로 저장 */
+function signaturePad(canvas, onInk) {
+  const ctx = canvas.getContext('2d');
+  let drawing = false, ink = 0, last = null;
+  function size() {
+    const r = canvas.getBoundingClientRect(), dpr = Math.min(2, window.devicePixelRatio || 1);
+    const keep = ink ? canvas.toDataURL() : null;
+    canvas.width = Math.round(r.width * dpr);
+    canvas.height = Math.round(r.height * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.lineCap = ctx.lineJoin = 'round';
+    ctx.strokeStyle = '#111';
+    ctx.lineWidth = 2.6;
+    if (keep) { const im = new Image(); im.onload = () => ctx.drawImage(im, 0, 0, r.width, r.height); im.src = keep; }
+  }
+  size();
+  let rw = canvas.getBoundingClientRect().width;
+  window.addEventListener('resize', () => { const w = canvas.getBoundingClientRect().width; if (w !== rw) { rw = w; size(); } });
+  const pt = e => { const r = canvas.getBoundingClientRect(); return { x: e.clientX - r.left, y: e.clientY - r.top }; };
+  canvas.addEventListener('pointerdown', e => { e.preventDefault(); drawing = true; last = pt(e); canvas.setPointerCapture(e.pointerId); ctx.beginPath(); ctx.arc(last.x, last.y, 1.2, 0, Math.PI * 2); ctx.fillStyle = '#111'; ctx.fill(); });
+  canvas.addEventListener('pointermove', e => {
+    if (!drawing) return;
+    const p = pt(e);
+    ctx.beginPath(); ctx.moveTo(last.x, last.y); ctx.lineTo(p.x, p.y); ctx.stroke();
+    ink += Math.hypot(p.x - last.x, p.y - last.y);
+    last = p;
+    if (ink > 0) onInk();
+  });
+  const end = () => { drawing = false; };
+  canvas.addEventListener('pointerup', end);
+  canvas.addEventListener('pointercancel', end);
+  return {
+    hasInk: () => ink > 40,
+    clear: () => { ctx.clearRect(0, 0, canvas.width, canvas.height); ink = 0; },
+    toDataURL: () => canvas.toDataURL('image/png')
+  };
+}
+
+if (!/^[A-Za-z0-9_-]{32}$/.test(token)) message('계약 링크가 올바르지 않습니다.', '받으신 링크 전체를 그대로 열어 주세요. 링크가 잘렸다면 ' + CONTACT);
+else gate();
+</script>
+</body>
+</html>

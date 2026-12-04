@@ -75,6 +75,8 @@ function copyDir(from, to) {
   }
 }
 copyDir(join(srcDir, 'img'), join(outDir, 'img'));
+// 온라인 계약: 고객 서명 · 관리자 화면 · 둘이 같이 쓰는 계약서 그리기 모듈 (2026-12-04, 검색 제외는 firebase.json 헤더)
+for (const f of ['contract.html', 'contract-admin.html', 'contract-doc.js']) copyFileSync(join(srcDir, f), join(outDir, f));
 
 // 5) 파비콘 · 검색 로봇 (보안 헤더는 firebase.json 에서 설정)
 writeFileSync(join(outDir, 'favicon.svg'),
