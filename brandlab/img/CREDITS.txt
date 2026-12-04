@@ -37,3 +37,6 @@ Stock photos (Unsplash License: free for commercial use, no attribution required
   dental-ad-poster.jpg         위 영상의 첫 장면 (3초) 정지 화면
   biz-ad.mp4                   직접 만든 제조사 · 유통사 광고 영상 홈페이지용 (73초, 720×1280). 원본 제안서/영상/토브파트너스_제조유통_광고영상.mp4, 배경음악 직접 합성
   biz-ad-poster.jpg            위 영상의 첫 장면 정지 화면
+
+2026-12-04 웹사이트 상위 노출 페이지 (#search, 상위노출 제안서 맞춤)
+  serp-ex-0.jpg ~ serp-ex-9.jpg  네이버 모바일 통합검색 화면 직접 캡처 (2026-12-04). 검색창 · 중간 생략 띠 · 웹사이트 결과만 폰 틀에 붙이고, 웹사이트 결과(병원 이름 · 주소 · 설명)는 흐리게 처리. 원본 제안서/_build/assets/serp_phone_blur_*.png (build_serp_phones.js --blur), 440px 흰 바탕 JPG. 병원 · 업체는 예시이며 고객 아님
