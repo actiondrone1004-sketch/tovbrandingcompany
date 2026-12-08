@@ -1,5 +1,5 @@
 // 토브 파트너스 사이트 공통 스크립트 (2026-12-09 리뉴얼)
-// 메뉴 · 첫 화면 등장 (한 번만) · 진행 방식 고정 장면 · '3곳' 장면 · 상담 신청 저장 · 방문 집계
+// 메뉴 · 첫 화면 등장 (한 번만) · 진행 방식 고정 장면 · '3곳' 장면 · 사진 크게 보기 · 상담 신청 저장 · 방문 집계
 // 기기에서 '움직임 줄이기'를 켜면 모든 움직임 없이 마지막 모습만 보인다
 (() => {
   const $ = (s, el = document) => el.querySelector(s);
@@ -107,6 +107,69 @@
       if (es[0].isIntersecting) { big3.classList.add('is-in'); io.disconnect(); }
     }, { threshold: .35 });
     io.observe(big3);
+  }
+
+  /* ---------------- 사진 모음: 누르면 크게 본다 (←/→ · 옆으로 밀기로 넘기고, Esc · 바깥을 누르면 닫힘) ---------------- */
+  const galBtns = $$('[data-gallery] .gal-btn');
+  if (galBtns.length && typeof HTMLDialogElement !== 'function') {
+    galBtns.forEach(b => b.addEventListener('click', () => { location.href = b.dataset.full; }));
+  } else if (galBtns.length) {
+    const ico = d => '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="' + d + '"/></svg>';
+    const lb = document.createElement('dialog');
+    lb.className = 'lb';
+    lb.setAttribute('aria-label', '사진 크게 보기');
+    lb.innerHTML = '<div class="lb-in"><img class="lb-img" alt=""><p class="lb-cap"><span></span><small></small></p></div>'
+      + '<button class="lb-x" type="button" aria-label="닫기">' + ico('M6 6l12 12M18 6L6 18') + '</button>'
+      + '<button class="lb-prev" type="button" aria-label="이전 사진">' + ico('M15 5l-7 7 7 7') + '</button>'
+      + '<button class="lb-next" type="button" aria-label="다음 사진">' + ico('M9 5l7 7-7 7') + '</button>';
+    document.body.appendChild(lb);
+    const img = $('.lb-img', lb), cap = $('.lb-cap span', lb), num = $('.lb-cap small', lb);
+    const loaded = () => img.classList.remove('is-loading');
+    img.addEventListener('load', loaded);
+    img.addEventListener('error', loaded);
+    // 사진 모음마다 따로 넘긴다 (협약서는 문서마다 따로, 함께 찍은 사진 따로)
+    let list = galBtns, cur = 0, opener = null;
+    const show = i => {
+      cur = (i + list.length) % list.length;
+      const b = list[cur];
+      const url = new URL(b.dataset.full, location.href).href;
+      if (img.src !== url) {
+        img.classList.add('is-loading');
+        img.src = url;
+        if (img.complete) loaded();
+      }
+      img.alt = b.dataset.cap + ' 사진';
+      cap.textContent = b.dataset.cap;
+      num.textContent = (cur + 1) + ' / ' + list.length;
+      new Image().src = list[(cur + 1) % list.length].dataset.full;   // 다음 사진을 미리 받아 둔다
+    };
+    galBtns.forEach(b => b.addEventListener('click', () => {
+      opener = b;
+      list = $$('.gal-btn', b.closest('[data-gallery]'));
+      show(list.indexOf(b));
+      document.documentElement.classList.add('lb-open');
+      lb.showModal();
+    }));
+    $('.lb-x', lb).addEventListener('click', () => lb.close());
+    $('.lb-prev', lb).addEventListener('click', () => show(cur - 1));
+    $('.lb-next', lb).addEventListener('click', () => show(cur + 1));
+    lb.addEventListener('click', e => { if (e.target === lb || e.target.classList.contains('lb-in')) lb.close(); });
+    lb.addEventListener('keydown', e => {
+      if (e.key === 'ArrowLeft') { e.preventDefault(); show(cur - 1); }
+      if (e.key === 'ArrowRight') { e.preventDefault(); show(cur + 1); }
+    });
+    lb.addEventListener('close', () => {
+      document.documentElement.classList.remove('lb-open');
+      if (opener) opener.focus();
+    });
+    let x0 = null, y0 = 0;
+    lb.addEventListener('touchstart', e => { x0 = e.touches[0].clientX; y0 = e.touches[0].clientY; }, { passive: true });
+    lb.addEventListener('touchend', e => {
+      if (x0 === null) return;
+      const dx = e.changedTouches[0].clientX - x0, dy = e.changedTouches[0].clientY - y0;
+      x0 = null;
+      if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy)) show(cur + (dx < 0 ? 1 : -1));
+    }, { passive: true });
   }
 
   /* ---------------- 상담 신청 ---------------- */
