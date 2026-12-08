@@ -1,0 +1,65 @@
+  <section class="phero phero-center phero-short" id="top">
+    <div class="wrap">
+      <h1 class="phero-title" data-enter>상담 신청</h1>
+      <p class="phero-tag" data-enter>병원 지역과 진료과만 알려 주세요.</p>
+      <p class="phero-sub" data-enter>남겨 주시면 전화드립니다. 비용은 상담 때 안내합니다.</p>
+    </div>
+  </section>
+
+  <!-- 상담 신청서: Firestore inquiries 에 저장. 규칙(firestore.rules)이 받는 칸은 company · name · phone · agree · createdAt 뿐이라
+       병원 이름 · 지역 · 진료과 · 관심 서비스는 company 한 칸에 ' · '로 이어 저장한다 (100자까지) -->
+  <section class="sec sec-alt" id="form">
+    <div class="wrap contact">
+      <form class="form" id="cform" novalidate>
+        <p class="hp" aria-hidden="true"><label>이 칸은 비워 두세요<input id="c-bot" name="bot" tabindex="-1" autocomplete="off"></label></p>
+        <div class="f">
+          <label for="c-region">지역 <em>필수</em></label>
+          <input id="c-region" name="region" autocomplete="address-level2" placeholder="예: 서울 서초구" maxlength="30" required>
+        </div>
+        <div class="f">
+          <label for="c-dept">진료과 <em>필수</em></label>
+          <select id="c-dept" name="dept" required>
+            <option value="">고르세요</option>
+            <option>치과</option><option>한의원</option><option>피부과</option><option>성형외과</option>
+            <option>정형외과</option><option>안과</option><option>이비인후과</option><option>산부인과</option>
+            <option>내과</option><option>소아청소년과</option><option>기타</option>
+          </select>
+        </div>
+        <div class="f">
+          <label for="c-hospital">병원 이름</label>
+          <input id="c-hospital" name="hospital" autocomplete="organization" maxlength="40">
+        </div>
+        <div class="f">
+          <label for="c-service">관심 서비스</label>
+          <select id="c-service" name="service">
+            <option value="">아직 모르겠어요</option>
+            <option>웹사이트 상위 노출</option><option>플레이스 상위 노출</option><option>블로그 상위 노출</option>
+            <option>원장님 브랜딩 홈페이지</option><option>보험 청구 컨설팅</option>
+          </select>
+        </div>
+        <div class="f">
+          <label for="c-name">성함 <em>필수</em></label>
+          <input id="c-name" name="name" autocomplete="name" maxlength="50" required>
+        </div>
+        <div class="f">
+          <label for="c-phone">연락처 <em>필수</em></label>
+          <input id="c-phone" name="phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="010-0000-0000" maxlength="30" required>
+        </div>
+        <label class="agree full" for="c-agree"><input id="c-agree" name="agree" type="checkbox" required><span>상담을 위한 개인정보 수집 · 이용에 동의합니다.</span></label>
+        <details class="agree-more full"><summary>수집 · 이용 내용</summary><p>수집 항목: 지역, 진료과, 병원 이름, 관심 서비스, 성함, 연락처<br>이용 목적: 상담 신청 확인 및 회신<br>보유 기간: 상담 종료 후 1년</p></details>
+        <button class="btn full" type="submit">상담 신청</button>
+        <p class="fmsg full" id="cmsg" role="status" hidden></p>
+      </form>
+
+      <aside class="contact-side">
+        <h2>바로 전화하셔도 됩니다.</h2>
+        <a class="tel" href="tel:01034400416">010-3440-0416</a>
+        <ol class="flow">
+          <li><span>01</span>상담 신청</li>
+          <li><span>02</span>전화 상담</li>
+          <li><span>03</span>제안 · 견적</li>
+          <li><span>04</span>계약 · 시작</li>
+        </ol>
+      </aside>
+    </div>
+  </section>

@@ -1,0 +1,47 @@
+  <!-- 관리자: 로그인은 Firebase Authentication, 데이터 읽기는 firestore.rules 의 관리자 UID 만 (검색 제외) -->
+  <section class="sec admin">
+    <div class="wrap wide">
+      <h1 class="adm-h">관리자</h1>
+      <form class="adm-login" id="adm-login" novalidate>
+        <label for="adm-pw">비밀번호</label>
+        <div class="adm-pw"><input id="adm-pw" type="password" autocomplete="current-password" required><button class="btn" type="submit">로그인</button></div>
+        <p class="fmsg err" id="adm-msg" role="alert" hidden></p>
+      </form>
+
+      <div class="adm-dash" id="adm-dash" hidden>
+        <div class="adm-top">
+          <p id="adm-updated"></p>
+          <div class="adm-btns"><a class="adm-btn" href="/contract-admin.html">계약 관리</a><button class="adm-btn" type="button" id="adm-refresh">새로고침</button><button class="adm-btn" type="button" id="adm-logout">로그아웃</button></div>
+        </div>
+        <div class="adm-range" role="group" aria-label="기간 선택">
+          <div class="adm-chips">
+            <button type="button" data-range="today">오늘</button>
+            <button type="button" data-range="7">7일</button>
+            <button type="button" data-range="30" aria-pressed="true">30일</button>
+            <button type="button" data-range="90">90일</button>
+            <button type="button" data-range="all">전체</button>
+          </div>
+          <form class="adm-custom" id="adm-custom">
+            <input type="date" id="adm-from" aria-label="시작일" required><span aria-hidden="true">~</span><input type="date" id="adm-to" aria-label="종료일" required>
+            <button type="submit" class="adm-btn">적용</button>
+          </form>
+        </div>
+        <p class="adm-period" id="adm-period"></p>
+        <ul class="adm-kpi" id="adm-kpi"></ul>
+        <div class="adm-grid">
+          <section class="adm-card"><h2>방문자</h2><div id="adm-chart-v"></div></section>
+          <section class="adm-card"><h2>문의</h2><div id="adm-chart-i"></div></section>
+        </div>
+        <section class="adm-card adm-gap"><h2>많이 본 페이지</h2><ol class="adm-pages" id="adm-pages"></ol></section>
+        <section class="adm-card adm-gap">
+          <div class="adm-head"><h2>문의 목록 <span id="adm-count"></span></h2><button class="adm-btn" type="button" id="adm-csv">엑셀(CSV) 내려받기</button></div>
+          <div class="adm-scroll">
+            <table class="adm-table">
+              <thead><tr><th>접수일시</th><th>병원 · 내용</th><th>이름</th><th>연락처</th></tr></thead>
+              <tbody id="adm-rows"></tbody>
+            </table>
+          </div>
+        </section>
+      </div>
+    </div>
+  </section>

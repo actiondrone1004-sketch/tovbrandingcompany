@@ -4,6 +4,8 @@
 !/.gitignore
 !/brandlab/
 !/build-site.mjs
+!/build-web.mjs
+!/web/
 !/firebase.json
 !/firestore.rules
 !/.firebaserc
