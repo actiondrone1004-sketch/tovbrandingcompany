@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
 <meta name="referrer" content="no-referrer">
-<title>계약 관리 · 토브 파트너스</title>
+<title>계약 관리 · 토브파트너</title>
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <!-- 온라인 계약 관리자 화면 — 계약서 한 장 (2026-12-04)
      열면 기본 계약서가 나온다 → 글을 눌러 바로 고친다 → '저장'(기본 계약서로 저장)
@@ -83,7 +83,7 @@ textarea { width: 100%; min-height: 130px; padding: 8px 12px; border: 1px solid 
 </style>
 </head>
 <body>
-<header class="bar"><span class="brand">토브 파트너스</span><span class="row"><a href="/#admin">사이트 관리자</a><button class="ghost" type="button" id="logout" hidden>로그아웃</button></span></header>
+<header class="bar"><span class="brand">토브파트너</span><span class="row"><a href="/#admin">사이트 관리자</a><button class="ghost" type="button" id="logout" hidden>로그아웃</button></span></header>
 <main>
   <section class="card" id="login-card">
     <h1>계약 관리</h1>
@@ -344,7 +344,7 @@ $('#send').addEventListener('click', e => busy(e.currentTarget, async () => {
   const { fs, db } = await fb();
   await fs.setDoc(fs.doc(db, 'contracts', id), { status: 'sent', createdAt: fs.serverTimestamp(), expiresAt: fs.Timestamp.fromDate(expires), token, client: out.gap.name.slice(0, 100), phoneTail: phone.slice(-4), docJson, docHash });
   lastLink = location.origin + '/contract.html' + (EMU ? '?emu' : '') + '#' + token;
-  $('#r-text').value = `[토브 파트너스] ${out.gap.name} 서비스 이용 계약서입니다.\n\n아래 링크를 열고 대표자 휴대폰 번호(뒤 4자리 ${phone.slice(-4)})를 입력하시면 계약서를 확인하고 서명하실 수 있습니다.\n서명 기한: ${ymdKo(kstDate(expires))}\n\n${lastLink}`;
+  $('#r-text').value = `[${out.eul.name}] ${out.gap.name} 서비스 이용 계약서입니다.\n\n아래 링크를 열고 대표자 휴대폰 번호(뒤 4자리 ${phone.slice(-4)})를 입력하시면 계약서를 확인하고 서명하실 수 있습니다.\n서명 기한: ${ymdKo(kstDate(expires))}\n\n${lastLink}`;
   $('#phone').value = '';
   $('#result').hidden = false;
   $('#result').scrollIntoView({ block: 'center' });

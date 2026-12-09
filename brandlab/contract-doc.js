@@ -98,7 +98,7 @@ export function renderContract(doc, sig, opts = {}) {
     ['사업자등록번호', ed('gap.bizNo', doc.gap.bizNo, 'text', 'span', '', opt)],
     ['주소', ed('gap.addr', doc.gap.addr, 'text', 'span', '', opt)],
     ['대표자', `${ed('gap.ceo', doc.gap.ceo)}${sigMark}`]
-  ])}${side('을 · 토브 파트너스', [
+  ])}${side(`을 · ${esc(doc.eul.name)}`, [
     ['상호', ed('eul.name', doc.eul.name)],
     ['사업자등록번호', ed('eul.bizNo', doc.eul.bizNo)],
     ['주소', ed('eul.addr', doc.eul.addr)],
@@ -108,7 +108,7 @@ export function renderContract(doc, sig, opts = {}) {
     ['사업자등록번호', gapBiz ? esc(fmtBiz(gapBiz)) : blank],
     ['주소', gapAddr ? esc(gapAddr) : blank],
     ['대표자', `<span>${esc(doc.gap.ceo)}</span>${sigMark}`]
-  ])}${side('을 · 토브 파트너스', [
+  ])}${side(`을 · ${esc(doc.eul.name)}`, [
     ['상호', esc(doc.eul.name)],
     ['사업자등록번호', esc(fmtBiz(doc.eul.bizNo))],
     ['주소', esc(doc.eul.addr)],
@@ -153,7 +153,7 @@ export function renderContract(doc, sig, opts = {}) {
   </section>` : '';
 
   return `<article class="cdoc${E ? ' editing' : ''}">
-    <header class="cd-head"><p class="cd-brand">토브 파트너스</p><h1>${ed('title', doc.title)}</h1></header>
+    <header class="cd-head"><p class="cd-brand">${esc(doc.eul.name)}</p><h1>${ed('title', doc.title)}</h1></header>
     <p class="cd-intro">${E ? `${ed('gap.name', doc.gap.name)}${ed('intro', doc.intro)}` : esc(doc.v >= 3 ? doc.gap.name + doc.intro : doc.intro)}</p>
     <h2 class="cd-h">계약 요약</h2>
     <table class="cd-sum"><tbody>${sum}</tbody></table>

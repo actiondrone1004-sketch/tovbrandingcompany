@@ -110,13 +110,13 @@ const NOTES = {
   share: '인터넷트렌드, 2026년 상반기 검색엔진 점유율 (웹로그 표본 기준). 디지털데일리 2026.07.12 보도.',
   ctr: 'Backlinko(Semrush), “We Analyzed 4 Million Google Search Results”. 구글 자연 검색 기준이며, 네이버는 순위별 클릭률을 공개하지 않습니다.'
 };
-const CAPTURE_NOTE = '검색 화면은 2026.12.04 네이버 모바일 검색 캡처입니다. 병원 이름은 가렸고, 토브 파트너스 고객이 아닌 예시입니다. 웹사이트 영역의 금색 테두리는 설명을 위해 더했습니다.';
+const CAPTURE_NOTE = '검색 화면은 2026.12.04 네이버 모바일 검색 캡처입니다. 병원 이름은 가렸고, 토브파트너 고객이 아닌 예시입니다. 웹사이트 영역의 금색 테두리는 설명을 위해 더했습니다.';
 const PHOTO_NOTE = '사진 일부: Unsplash.';
 
 /* ---------------- 구조화 데이터 ---------------- */
 const ORG_ID = SITE + '/#org';
 const ORG = {
-  '@type': 'ProfessionalService', '@id': ORG_ID, name: '토브 파트너스', alternateName: 'TOV PARTNERS', url: SITE + '/',
+  '@type': 'ProfessionalService', '@id': ORG_ID, name: '토브파트너', alternateName: 'TOV PARTNER', url: SITE + '/',
   image: SITE + '/img/og.jpg', telephone: '+82-10-3440-0416', sameAs: [KAKAO],
   description: '병원 상위 노출 마케팅. 웹사이트 · 플레이스 · 블로그 상위 노출, 원장님 브랜딩 홈페이지, 보험 청구 컨설팅.',
   founder: { '@type': 'Person', name: '김상우' }, areaServed: { '@type': 'Country', name: 'KR' },
@@ -132,30 +132,30 @@ const faqLd = list => ({ '@type': 'FAQPage', mainEntity: list.map(([q, a]) => ({
 
 /* ---------------- 페이지 목록 ---------------- */
 const PAGES = [
-  { file: 'home.html', path: '/', key: 'home', title: '병원 상위 노출 마케팅 · 토브 파트너스',
+  { file: 'home.html', path: '/', key: 'home', title: '병원 상위 노출 마케팅 · 토브파트너',
     desc: '웹사이트 · 플레이스 · 블로그 상위 노출, 원장님 브랜딩 홈페이지, 보험 청구 컨설팅. 환자가 검색하는 자리에 원장님 병원이 보이게 합니다.',
     notes: ['share', 'ctr'], capture: true, photos: true, legacyHash: true, preload: '/img/ad-video-poster.webp',
-    ld: [ORG, { '@type': 'WebSite', '@id': SITE + '/#site', name: '토브 파트너스', url: SITE + '/', inLanguage: 'ko-KR', publisher: { '@id': ORG_ID } }] },
-  { file: 'services.html', path: '/services/', key: 'services', nav: 'services', title: '서비스 · 병원 상위 노출 · 홈페이지 · 보험 청구 · 토브 파트너스',
+    ld: [ORG, { '@type': 'WebSite', '@id': SITE + '/#site', name: '토브파트너', url: SITE + '/', inLanguage: 'ko-KR', publisher: { '@id': ORG_ID } }] },
+  { file: 'services.html', path: '/services/', key: 'services', nav: 'services', title: '서비스 · 병원 상위 노출 · 홈페이지 · 보험 청구 · 토브파트너',
     desc: '웹사이트 · 플레이스 · 블로그 상위 노출, 원장님 브랜딩 홈페이지, 보험 청구 컨설팅. 다섯 가지 서비스의 하는 일과 지키는 기준입니다. 같은 검색어는 3곳까지만 맡습니다.',
     capture: true, photos: true,
     ld: [crumbs('서비스', '/services/'),
-      { '@type': 'ItemList', name: '토브 파트너스 서비스', itemListElement: SERVICES.map((s, i) => ({ '@type': 'ListItem', position: i + 1, item: serviceLd(s) })) },
+      { '@type': 'ItemList', name: '토브파트너 서비스', itemListElement: SERVICES.map((s, i) => ({ '@type': 'ListItem', position: i + 1, item: serviceLd(s) })) },
       faqLd(FAQ.services)] },
-  { file: 'cases.html', path: '/cases/', key: 'cases', nav: 'cases', title: '사례 · 덴딜 · 액션드론 · KOK부동산학원 · 토브 파트너스',
+  { file: 'cases.html', path: '/cases/', key: 'cases', nav: 'cases', title: '사례 · 덴딜 · 액션드론 · KOK부동산학원 · 토브파트너',
     desc: '치과 3,500곳과 함께한 덴탈 플랫폼 덴딜, 5만 명을 가르친 드론 교육 액션드론, KOK부동산학원 홈페이지. 대표가 직접 만들고 키운 사업입니다.',
     ld: [crumbs('사례', '/cases/')] },
-  { file: 'about.html', path: '/about/', key: 'about', nav: 'about', title: '대표 김상우 · 토브 파트너스',
+  { file: 'about.html', path: '/about/', key: 'about', nav: 'about', title: '대표 김상우 · 토브파트너',
     desc: '前 덴탈서비스 주식회사(덴딜) 대표 · 前 한국드론항공과학(액션드론) 대표. 치과 3,500곳과 함께해 온 대표가 직접 봅니다.',
     ld: [crumbs('대표', '/about/'), { '@type': 'Person', name: '김상우', jobTitle: '대표', worksFor: { '@id': ORG_ID }, image: SITE + '/img/founder.webp' }] },
-  { file: 'faq.html', path: '/faq/', key: 'faq', nav: 'faq', title: '자주 묻는 질문 · 병원 상위 노출 · 토브 파트너스',
+  { file: 'faq.html', path: '/faq/', key: 'faq', nav: 'faq', title: '자주 묻는 질문 · 병원 상위 노출 · 토브파트너',
     desc: '비용, 순위 보장, 의료광고 기준, 서비스별 진행 방식. 병원 상위 노출 마케팅에 대해 자주 묻는 질문입니다.',
     ld: [crumbs('자주 묻는 질문', '/faq/'), faqLd(FAQ_GROUPS.flatMap(([k]) => FAQ[k]))] },
-  { file: 'contact.html', path: '/contact/', key: 'contact', nav: 'contact', noCta: true, title: '상담 신청 · 토브 파트너스',
+  { file: 'contact.html', path: '/contact/', key: 'contact', nav: 'contact', noCta: true, title: '상담 신청 · 토브파트너',
     desc: `병원 지역과 진료과만 알려 주세요. 카카오톡이나 전화로 바로 상담합니다. 비용은 상담 때 안내합니다. 전화 ${TEL}`,
     ld: [crumbs('상담 신청', '/contact/')] },
-  { file: 'admin.html', path: '/admin/', key: 'admin', noCta: true, noindex: true, script: 'admin.js', title: '관리자 · 토브 파트너스', desc: '관리자 화면' },
-  { file: '404.html', path: '/404.html', key: 'notfound', noCta: true, noindex: true, title: '페이지를 찾을 수 없습니다 · 토브 파트너스', desc: '주소가 바뀌었을 수 있습니다.' }
+  { file: 'admin.html', path: '/admin/', key: 'admin', noCta: true, noindex: true, script: 'admin.js', title: '관리자 · 토브파트너', desc: '관리자 화면' },
+  { file: '404.html', path: '/404.html', key: 'notfound', noCta: true, noindex: true, title: '페이지를 찾을 수 없습니다 · 토브파트너', desc: '주소가 바뀌었을 수 있습니다.' }
 ];
 /* ---------------- 예전 #주소 → 새 주소 (홈에서만, 계약 페이지의 '/#admin' 링크도 여기로 온다) ---------------- */
 const LEGACY_HASH = `<script>(function(){var h=decodeURIComponent(location.hash.slice(1));if(!h)return;var m={search:'/services/#website',seo:'/services/#website','search-top':'/services/#website',work:'/cases/',press:'/cases/#dendeal',about:'/about/',contact:'/contact/',diagnosis:'/contact/',admin:'/admin/'};var t=m[h];if(!t&&h.indexOf('work-')===0)t='/cases/#'+h.slice(5);if(t){location.replace(t);return;}if(/^(home|home-what|home-plans|program|industries|dental-program|mfg-program|startup-program)$|^(expertise|services-)/.test(h))history.replaceState(null,'','/');})();</script>`;
@@ -170,7 +170,7 @@ function header(p) {
     .map(([k, label, href]) => `<li><a href="${href}"${cur(p.nav === k)}>${label}</a></li>`).join('');
   return `<header class="gnav" id="gnav">
   <div class="gnav-in">
-    <a class="brand" href="/">토브 파트너스</a>
+    <a class="brand" href="/">토브파트너</a>
     <nav class="gnav-links" aria-label="주 메뉴">
       ${links}
     </nav>
@@ -196,12 +196,12 @@ function footer(p) {
     ${extra ? `<p class="note">${extra}</p>` : ''}
     <nav class="foot-nav" aria-label="사이트 지도">
       <div><h2>서비스</h2><ul>${SERVICES.map(s => `<li><a href="${s.path}">${s.name}</a></li>`).join('')}</ul></div>
-      <div><h2>토브 파트너스</h2><ul><li><a href="/cases/">사례</a></li><li><a href="/about/">대표</a></li><li><a href="/faq/">자주 묻는 질문</a></li><li><a href="/contact/">상담 신청</a></li></ul></div>
+      <div><h2>토브파트너</h2><ul><li><a href="/cases/">사례</a></li><li><a href="/about/">대표</a></li><li><a href="/faq/">자주 묻는 질문</a></li><li><a href="/contact/">상담 신청</a></li></ul></div>
       <div><h2>상담</h2><ul><li>${kakao('', '카카오톡 상담', false)}</li><li><a href="tel:${TEL.replace(/-/g, '')}">${TEL}</a></li><li>비용은 상담 때 안내합니다.</li></ul></div>
     </nav>
     <div class="foot-bot">
-      <p>토브 파트너스 · 대표 김상우</p>
-      <p>© 2026 토브 파트너스 · <a href="/admin/" rel="nofollow">관리자</a></p>
+      <p>토브파트너 · 대표 김상우</p>
+      <p>© 2026 토브파트너 · <a href="/admin/" rel="nofollow">관리자</a></p>
     </div>
   </div>
 </footer>`;
@@ -210,7 +210,7 @@ function footer(p) {
 function page(p, body) {
   const url = SITE + (p.path === '/404.html' ? '/' : p.path);
   const ld = p.ld ? `\n<script type="application/ld+json">${JSON.stringify({ '@context': 'https://schema.org', '@graph': p.ld }).replace(/</g, '\\u003c')}</script>` : '';
-  const ogTitle = p.title.replace(/ · 토브 파트너스$/, '');
+  const ogTitle = p.title.replace(/ · 토브파트너$/, '');
   return `<!doctype html>
 <html lang="ko">
 <head>
@@ -221,14 +221,14 @@ function page(p, body) {
 ${p.noindex ? '<meta name="robots" content="noindex, nofollow">' : `<link rel="canonical" href="${url}">`}
 <meta property="og:type" content="website">
 <meta property="og:locale" content="ko_KR">
-<meta property="og:site_name" content="토브 파트너스">
+<meta property="og:site_name" content="토브파트너">
 <meta property="og:title" content="${esc(ogTitle)}">
 <meta property="og:description" content="${esc(p.desc)}">
 <meta property="og:url" content="${url}">
 <meta property="og:image" content="${SITE}/img/og.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="병원 상위 노출 · 검색하면, 보이는 병원. 토브 파트너스">
+<meta property="og:image:alt" content="병원 상위 노출 · 검색하면, 보이는 병원. 토브파트너">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#ffffff">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
