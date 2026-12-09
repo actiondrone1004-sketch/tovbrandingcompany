@@ -60,6 +60,8 @@ button, input, select { font: inherit; color: inherit; }
 .mnav-main a { display: flex; align-items: center; min-height: 48px; font-size: 22px; font-weight: 600; letter-spacing: -.02em; }
 .mnav a[aria-current] { color: var(--navy); }
 .mnav-tel { display: flex; align-items: center; justify-content: center; margin-top: 28px; min-height: 52px; border-radius: 980px; background: var(--alt); font-size: 17px; font-weight: 600; }
+.mnav-kakao { display: flex; align-items: center; justify-content: center; gap: 8px; margin-top: 28px; min-height: 52px; border-radius: 980px; background: #FEE500; color: #191919; font-size: 17px; font-weight: 600; }
+.mnav-kakao + .mnav-tel { margin-top: 10px; }
 
 /* ---------- 버튼 · 링크 ---------- */
 .btn {
@@ -74,6 +76,10 @@ button, input, select { font: inherit; color: inherit; }
 .gnav-cta::after { content: ''; position: absolute; inset: -5px -4px; }   /* 눌리는 범위는 44px */
 .btn-light { background: #fff; color: var(--ink); }
 .btn-light:hover { background: #e8e8ed; }
+/* 카카오톡 상담: 카카오 버튼처럼 노란 바탕 · 검은 글자 (2026-12-09 채널 연동) */
+.btn-kakao { gap: 8px; background: #FEE500; color: #191919; }
+.btn-kakao:hover { background: #F2D900; }
+.i-kakao { flex: none; width: 20px; height: 20px; fill: #000; }
 .more { display: inline-flex; align-items: center; gap: 3px; min-height: 44px; font-size: 17px; font-weight: 500; color: var(--navy); }
 .more::after { content: '›'; font-size: 24px; line-height: 1; transform: translateY(-1px); transition: transform .2s; }
 a.more:hover, a:hover .more { text-decoration: underline; text-underline-offset: 4px; }
@@ -625,6 +631,8 @@ html.lb-open { overflow: hidden; }
 .contact-side h2 { font-size: 28px; line-height: 1.3; }
 .tel { display: inline-flex; align-items: center; min-height: 52px; margin-top: 8px; font-size: 36px; font-weight: 700; letter-spacing: -.03em; color: var(--navy); }
 .tel:hover { text-decoration: underline; text-underline-offset: 6px; }
+.contact-side .contact-kakao { display: flex; width: 100%; max-width: 340px; min-height: 56px; margin-top: 22px; font-size: 18px; }
+.contact-kakao + .tel { margin-top: 12px; }
 .flow { margin-top: 32px; border-top: 1px solid var(--line); }
 .flow li { display: flex; align-items: center; gap: 14px; min-height: 60px; border-bottom: 1px solid var(--line); font-size: 17px; font-weight: 600; }
 .flow span { width: 24px; font-size: 13px; font-weight: 700; color: var(--navy); }
@@ -685,6 +693,21 @@ html.lb-open { overflow: hidden; }
 .foot-bot { margin-top: 22px; padding-top: 18px; border-top: 1px solid var(--line); display: flex; justify-content: space-between; flex-wrap: wrap; gap: 6px 16px; color: var(--ink); }
 .foot-bot a { display: inline-flex; align-items: center; min-height: 30px; color: var(--ink2); }
 .foot-bot a:hover { text-decoration: underline; }
+
+/* ---------- 카카오톡 떠 있는 버튼: 오른쪽 아래 (관리자 화면 빼고 모든 페이지). 끝 상담 구간 · 바닥이 보이면 site.js 가 숨긴다 ---------- */
+.kakao-fab {
+  position: fixed; right: 24px; bottom: 24px; z-index: 45;
+  display: inline-flex; align-items: center; gap: 8px; height: 52px; padding: 0 22px 0 18px; border-radius: 980px;
+  background: #FEE500; color: #191919; font-size: 15px; font-weight: 700; letter-spacing: -.01em;
+  box-shadow: 0 12px 28px -10px rgba(0, 0, 0, .35), 0 2px 8px rgba(0, 0, 0, .08);
+  transition: transform .25s var(--ease), opacity .25s, visibility .25s, background-color .2s;
+}
+.kakao-fab .i-kakao { width: 22px; height: 22px; }
+.kakao-fab:hover { background: #F2D900; transform: translateY(-2px); }
+.kakao-fab:active { transform: scale(.96); }
+.kakao-fab.is-off { opacity: 0; visibility: hidden; transform: translateY(12px); }
+.menu-open .kakao-fab { display: none; }
+@media print { .kakao-fab { display: none; } }
 
 /* ---------- 태블릿 ---------- */
 @media (max-width: 1068px) {
@@ -903,6 +926,11 @@ html.lb-open { overflow: hidden; }
   .foot-nav > div:last-child { grid-column: 1 / -1; }
   .foot-nav li, .foot-nav a { min-height: 40px; }
   .foot-bot { flex-direction: column; }
+
+  /* 카카오톡 떠 있는 버튼: 휴대폰에서는 말풍선만 (글자는 화면 읽기용으로 남긴다) */
+  .kakao-fab { right: 16px; bottom: 16px; width: 56px; height: 56px; padding: 0; justify-content: center; }
+  .kakao-fab .i-kakao { width: 26px; height: 26px; }
+  .kakao-fab span:not(.sr) { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 }
 
 @media (prefers-reduced-motion: no-preference) {

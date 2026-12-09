@@ -1,5 +1,5 @@
 // 토브 파트너스 사이트 공통 스크립트 (2026-12-09 리뉴얼)
-// 메뉴 · 첫 화면 등장 (한 번만) · 홈 광고 영상 · 진행 방식 고정 장면 · '3곳' 장면 · 사진 크게 보기 · 상담 신청 저장 · 방문 집계
+// 메뉴 · 카카오톡 떠 있는 버튼 · 첫 화면 등장 (한 번만) · 홈 광고 영상 · 진행 방식 고정 장면 · '3곳' 장면 · 사진 크게 보기 · 상담 신청 저장 · 방문 집계
 // 기기에서 '움직임 줄이기'를 켜면 모든 움직임 없이 마지막 모습만 보인다
 (() => {
   const $ = (s, el = document) => el.querySelector(s);
@@ -48,6 +48,18 @@
   mnav.addEventListener('click', e => { if (e.target.closest('a')) setMenu(false); });
   document.addEventListener('keydown', e => { if (e.key === 'Escape' && !mnav.hidden) { setMenu(false); burger.focus(); } });
   matchMedia('(min-width: 735px)').addEventListener('change', e => { if (e.matches) setMenu(false); });
+
+  /* ---------------- 카카오톡 떠 있는 버튼: 끝 상담 구간 · 바닥(둘 다 카카오톡 링크가 있다)이 보이면 숨긴다 ---------------- */
+  const fab = $('.kakao-fab');
+  const fabZones = [$('#cta'), $('.foot')].filter(Boolean);
+  if (fab && fabZones.length && 'IntersectionObserver' in window) {
+    const seen = new Set();
+    const io = new IntersectionObserver(es => {
+      es.forEach(e => { if (e.isIntersecting) seen.add(e.target); else seen.delete(e.target); });
+      fab.classList.toggle('is-off', seen.size > 0);
+    });
+    fabZones.forEach(z => io.observe(z));
+  }
 
   /* ---------------- 첫 화면 등장 (한 번만) ---------------- */
   const fontsReady = document.fonts && document.fonts.ready

@@ -15,6 +15,9 @@ const legacy = join(root, 'brandlab');
 const out = join(root, 'site');
 const SITE = 'https://tovpartners.web.app';
 const TEL = '010-3440-0416';
+// 카카오톡 채널 '토브파트너' (2026-12-09 연동). 채널 이름 · 검색용 아이디가 바뀌어도 이 주소는 그대로다
+const KAKAO = 'https://pf.kakao.com/_TFXxmX';
+const KAKAO_CHAT = KAKAO + '/chat';   // 누르면 1:1 채팅 (휴대폰은 카카오톡 앱으로 넘어간다)
 const TODAY = new Date().toLocaleDateString('sv-SE', { timeZone: 'Asia/Seoul' });
 
 const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
@@ -38,7 +41,7 @@ const FAQ = {
     ['순위를 보장하나요?', '보장하지 않습니다. 순위는 네이버가 정합니다. 맡은 검색어의 순위를 매일 확인해 그대로 보여 드립니다.'],
     ['어떤 병원이 맡길 수 있나요?', '치과 · 한의원 · 피부과 등 진료과는 가리지 않습니다. 웹사이트 상위 노출은 같은 검색어를 3곳까지만 맡습니다.'],
     ['의료광고 기준은 어떻게 지키나요?', '가짜 후기와 대가를 주고 쓰게 하는 체험단 글을 쓰지 않습니다. 치료 경험담, 치료 효과를 보장하는 표현, 다른 병원과 비교하는 표현도 쓰지 않습니다.'],
-    ['상담은 어떻게 하나요?', `상담 신청을 남기시거나 ${TEL}로 전화 주세요. 병원 지역과 진료과만 알려 주시면 됩니다.`]
+    ['상담은 어떻게 하나요?', `상담 신청을 남기시거나 카카오톡으로 메시지를 보내 주세요. ${TEL}으로 전화하셔도 됩니다. 병원 지역과 진료과만 알려 주시면 됩니다.`]
   ],
   website: [
     ['광고(파워링크)와 무엇이 다른가요?', '광고는 누를 때마다 광고비가 나가고 ‘광고’ 표시가 붙습니다. 웹사이트 상위 노출은 광고 표시가 없는 검색 결과에 원장님 병원 홈페이지가 보이게 하는 일입니다.'],
@@ -85,11 +88,17 @@ const RULES = `<ul class="rules">
       <li><h3>매일 확인해 그대로 보고합니다.</h3><p>맡은 검색어의 순위를 매일 확인하고, 좋든 나쁘든 그대로 보여 드립니다.</p></li>
     </ul>`;
 
+// 카카오톡 상담 링크 (새 창). 말풍선 그림은 직접 그린 것 (카카오 버튼처럼 노란 바탕 · 검은 말풍선)
+const KAKAO_ICON = '<svg class="i-kakao" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3.5c-5.25 0-9.5 3.36-9.5 7.5 0 2.67 1.77 5.02 4.43 6.35l-.9 3.3c-.08.3.26.54.52.36l3.93-2.6c.5.06 1 .09 1.52.09 5.25 0 9.5-3.36 9.5-7.5S17.25 3.5 12 3.5z"/></svg>';
+const kakao = (cls, label, icon = true) =>
+  `<a${cls ? ` class="${cls}"` : ''} href="${KAKAO_CHAT}" target="_blank" rel="noopener">${icon ? KAKAO_ICON : ''}<span>${label}</span><span class="sr"> (새 창)</span></a>`;
+
 const CTA = `<section class="sec sec-dark cta" id="cta">
     <div class="wrap center">
       <h2>병원 지역과 진료과만<br>알려 주세요.</h2>
-      <p class="lead">전화로 바로 상담합니다. 비용은 상담 때 안내합니다.</p>
+      <p class="lead">카카오톡이나 전화로 바로 상담합니다. <span class="nw">비용은 상담 때 안내합니다.</span></p>
       <div class="cta-row">
+        ${kakao('btn btn-kakao', '카카오톡 상담')}
         <a class="btn btn-light" href="/contact/">상담 신청</a>
         <a class="more more-light" href="tel:${TEL.replace(/-/g, '')}">전화 ${TEL}</a>
       </div>
@@ -108,7 +117,7 @@ const PHOTO_NOTE = '사진 일부: Unsplash.';
 const ORG_ID = SITE + '/#org';
 const ORG = {
   '@type': 'ProfessionalService', '@id': ORG_ID, name: '토브 파트너스', alternateName: 'TOV PARTNERS', url: SITE + '/',
-  image: SITE + '/img/og.jpg', telephone: '+82-10-3440-0416',
+  image: SITE + '/img/og.jpg', telephone: '+82-10-3440-0416', sameAs: [KAKAO],
   description: '병원 상위 노출 마케팅. 웹사이트 · 플레이스 · 블로그 상위 노출, 원장님 브랜딩 홈페이지, 보험 청구 컨설팅.',
   founder: { '@type': 'Person', name: '김상우' }, areaServed: { '@type': 'Country', name: 'KR' },
   knowsAbout: ['병원 마케팅', '네이버 웹사이트 상위 노출', '네이버 플레이스', '블로그 마케팅', '병원 홈페이지 제작', '보험 청구']
@@ -143,7 +152,7 @@ const PAGES = [
     desc: '비용, 순위 보장, 의료광고 기준, 서비스별 진행 방식. 병원 상위 노출 마케팅에 대해 자주 묻는 질문입니다.',
     ld: [crumbs('자주 묻는 질문', '/faq/'), faqLd(FAQ_GROUPS.flatMap(([k]) => FAQ[k]))] },
   { file: 'contact.html', path: '/contact/', key: 'contact', nav: 'contact', noCta: true, title: '상담 신청 · 토브 파트너스',
-    desc: `병원 지역과 진료과만 알려 주세요. 전화로 바로 상담합니다. 비용은 상담 때 안내합니다. 전화 ${TEL}`,
+    desc: `병원 지역과 진료과만 알려 주세요. 카카오톡이나 전화로 바로 상담합니다. 비용은 상담 때 안내합니다. 전화 ${TEL}`,
     ld: [crumbs('상담 신청', '/contact/')] },
   { file: 'admin.html', path: '/admin/', key: 'admin', noCta: true, noindex: true, script: 'admin.js', title: '관리자 · 토브 파트너스', desc: '관리자 화면' },
   { file: '404.html', path: '/404.html', key: 'notfound', noCta: true, noindex: true, title: '페이지를 찾을 수 없습니다 · 토브 파트너스', desc: '주소가 바뀌었을 수 있습니다.' }
@@ -172,6 +181,7 @@ function header(p) {
 <div class="mnav" id="mnav" hidden>
   <nav aria-label="모바일 메뉴">
     <ul class="mnav-main">${mlinks}</ul>
+    ${kakao('mnav-kakao', '카카오톡 상담')}
     <a class="mnav-tel" href="tel:${TEL.replace(/-/g, '')}">전화 상담 ${TEL}</a>
   </nav>
 </div>`;
@@ -187,7 +197,7 @@ function footer(p) {
     <nav class="foot-nav" aria-label="사이트 지도">
       <div><h2>서비스</h2><ul>${SERVICES.map(s => `<li><a href="${s.path}">${s.name}</a></li>`).join('')}</ul></div>
       <div><h2>토브 파트너스</h2><ul><li><a href="/cases/">사례</a></li><li><a href="/about/">대표</a></li><li><a href="/faq/">자주 묻는 질문</a></li><li><a href="/contact/">상담 신청</a></li></ul></div>
-      <div><h2>상담</h2><ul><li><a href="tel:${TEL.replace(/-/g, '')}">${TEL}</a></li><li>비용은 상담 때 안내합니다.</li></ul></div>
+      <div><h2>상담</h2><ul><li>${kakao('', '카카오톡 상담', false)}</li><li><a href="tel:${TEL.replace(/-/g, '')}">${TEL}</a></li><li>비용은 상담 때 안내합니다.</li></ul></div>
     </nav>
     <div class="foot-bot">
       <p>토브 파트너스 · 대표 김상우</p>
@@ -235,7 +245,7 @@ ${body.trim()}
 ${p.noCta ? '' : '  ' + CTA}
 </main>
 ${footer(p)}
-<script src="/js/site.js" defer></script>
+${p.key === 'admin' ? '' : kakao('kakao-fab', '카카오톡 상담') + '\n'}<script src="/js/site.js" defer></script>
 ${p.script ? `<script src="/js/${p.script}" defer></script>\n` : ''}</body>
 </html>
 `;
@@ -257,6 +267,7 @@ for (const p of PAGES) {
   body = body.replace(/<!--faq:([a-z]+)-->/g, (_, k) => { if (!FAQ[k]) throw new Error('FAQ 없음: ' + k); return faqHtml(FAQ[k]); });
   body = body.replace(/<!--faq-groups-->/g, () => FAQ_GROUPS.map(([k, name]) => `<h2 class="faq-h" id="faq-${k}">${name}</h2>\n    ${faqHtml(FAQ[k])}`).join('\n    '));
   body = body.replace(/<!--rules-->/g, RULES);
+  body = body.replace(/<!--kakao-->/g, () => kakao('btn btn-kakao contact-kakao', '카카오톡 상담'));
   const left = body.match(/<!--[a-z-]+(:[a-z]+)?-->/);
   if (left) throw new Error(`${p.file}: 바꾸지 못한 자리표시 ${left[0]}`);
   const html = page(p, body);
