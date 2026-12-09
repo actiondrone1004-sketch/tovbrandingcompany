@@ -1,4 +1,4 @@
-/* 토브 파트너스 서버 함수 (2026-12-04)
+/* 토브파트너 서버 함수 (2026-12-04, 2026-12-09 새 도메인 tovpartner.com 허용)
    contractSign: 온라인 계약 서명. 고객 브라우저 대신 서버가 서명을 저장하고, 서명 시각 · 접속 IP · 브라우저 정보를 직접 기록한다.
    - 고객은 Firestore 의 계약 문서를 직접 고칠 수 없다 (firestore.rules). 서명은 이 함수로만 들어온다
    - GET  : 지금 접속한 IP 를 돌려준다 (서명 화면에 '이 IP 가 기록됩니다' 안내용)
@@ -11,7 +11,7 @@ initializeApp();
 const db = getFirestore();
 
 const EMU = process.env.FUNCTIONS_EMULATOR === 'true';
-const ORIGINS = ['https://tovpartners.web.app', 'https://tovpartners.firebaseapp.com', ...(EMU ? [/^http:\/\/(localhost|127\.0\.0\.1):\d+$/] : [])];
+const ORIGINS = ['https://tovpartner.com', 'https://www.tovpartner.com', 'https://tovpartners.web.app', 'https://tovpartners.firebaseapp.com', ...(EMU ? [/^http:\/\/(localhost|127\.0\.0\.1):\d+$/] : [])];
 
 /* Cloud Run 앞단(Google Front End)은 접속한 IP 를 X-Forwarded-For 의 맨 뒤에 붙인다.
    고객이 이 헤더를 직접 보내도 앞쪽에 남을 뿐이라 맨 뒤 값을 쓴다. 원래 헤더 전체도 함께 남긴다 */
