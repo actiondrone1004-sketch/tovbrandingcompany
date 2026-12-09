@@ -567,18 +567,13 @@ h2 { font-size: 56px; line-height: 1.12; font-weight: 700; letter-spacing: -.035
 .gal-btn img { display: block; width: 100%; height: auto; aspect-ratio: 4 / 3; object-fit: cover; transition: transform .6s var(--ease); }
 .gal-btn:hover img { transform: scale(1.03); }
 .gal-btn:focus-visible { outline: 3px solid var(--navy); outline-offset: 3px; }
-.gal figcaption, .cert-list figcaption { margin-top: 12px; font-size: 15px; line-height: 1.4; }
-.gal figcaption b, .cert-list figcaption b { display: block; font-weight: 600; letter-spacing: -.01em; }
-.gal figcaption span, .cert-list figcaption span { display: block; margin-top: 2px; font-size: 13px; color: var(--ink2); }
+.gal figcaption { margin-top: 12px; font-size: 15px; line-height: 1.4; }
+.gal figcaption b { display: block; font-weight: 600; letter-spacing: -.01em; }
+.gal figcaption span { display: block; margin-top: 2px; font-size: 13px; color: var(--ink2); }
 
-/* 협약서: 종이 그대로 연회색 틀에 (누르면 크게, 여러 쪽은 크게 보기에서 넘긴다) */
-.wrap.certs { max-width: 1080px; margin-top: 72px; }
-.certs h3 { font-size: 28px; line-height: 1.2; font-weight: 700; letter-spacing: -.03em; }
-.cert-list { margin-top: 24px; display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 16px; }
-.gal-btn.cert-btn { padding: 14px; background: var(--alt); }
-.gal-btn[hidden] { display: none; }                  /* 여러 쪽 문서의 2쪽부터: 크게 보기에서만 넘긴다 */
+/* 2026-12-09 협약서 이미지 칸은 뺐다 (사용자 요청). 경력 · 수상 · 협약 글 목록은 그대로 */
+.gal-btn[hidden] { display: none; }                  /* 크게 보기에서만 넘기는 숨은 쪽 */
 .cv-wrap .cv + h2 { margin-top: 56px; }
-.gal-btn.cert-btn img { aspect-ratio: 420 / 594; object-fit: contain; border-radius: 2px; box-shadow: 0 10px 24px -14px rgba(0, 0, 0, .35); }
 
 /* 사진 크게 보기 (화면 전체, 어두운 바탕) */
 .lb { position: fixed; inset: 0; width: 100%; height: 100%; max-width: none; max-height: none; margin: 0; padding: 0; border: 0; background: rgba(0, 0, 0, .94); color: #fff; }
@@ -712,7 +707,6 @@ html.lb-open { overflow: hidden; }
 /* ---------- 태블릿 ---------- */
 @media (max-width: 1068px) {
   .gal { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-  .cert-list { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .phero-title { font-size: 56px; }
   .phero-in { gap: 40px; }
   .shots li { width: 170px; }
@@ -758,12 +752,8 @@ html.lb-open { overflow: hidden; }
   .gal + .gal-h { margin-top: 48px; }
   .gal { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 22px 12px; }
   .gal-btn { border-radius: 14px; }
-  .gal figcaption, .cert-list figcaption { margin-top: 8px; font-size: 14px; }
-  .gal figcaption span, .cert-list figcaption span { font-size: 12px; }
-  .wrap.certs { margin-top: 48px; }
-  .certs h3 { font-size: 22px; }
-  .cert-list { margin-top: 18px; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 22px 12px; }
-  .gal-btn.cert-btn { padding: 12px; }
+  .gal figcaption { margin-top: 8px; font-size: 14px; }
+  .gal figcaption span { font-size: 12px; }
   .lb-in { padding: 64px 12px 100px; }
   .lb-img { max-height: calc(100vh - 250px); max-height: calc(100dvh - 250px); border-radius: 10px; }
   .lb-prev, .lb-next { top: auto; bottom: 24px; margin-top: 0; }
