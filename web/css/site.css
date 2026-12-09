@@ -332,15 +332,6 @@ h2 { font-size: 56px; line-height: 1.12; font-weight: 700; letter-spacing: -.035
 .facts span { display: block; margin-top: 8px; font-size: 15px; color: var(--ink2); }
 .founder .more { margin-top: 14px; }
 
-.ctiles { max-width: var(--wide); margin: 56px auto 0; padding: 0 22px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; }
-.ctile { display: block; height: 100%; border-radius: var(--r); overflow: hidden; background: #fff; transition: transform .35s var(--ease), box-shadow .35s; }
-.ctile:hover { transform: translateY(-2px); box-shadow: 0 24px 48px -30px rgba(0, 0, 0, .35); }
-.ctile-img { aspect-ratio: 4 / 3; overflow: hidden; background: #e8e8ed; }
-.ctile-img img { width: 100%; height: 100%; object-fit: cover; transition: transform .6s var(--ease); }
-.ctile:hover .ctile-img img { transform: scale(1.03); }
-.ctile-text { padding: 26px 28px 30px; }
-.ctile h3 { font-size: 24px; font-weight: 700; letter-spacing: -.02em; }
-.ctile p { margin-top: 6px; font-size: 16px; color: var(--ink2); }
 
 /* ---------- 웹사이트: 검색 결과 영역 순서 ---------- */
 .areas { display: grid; gap: 12px; counter-reset: area; }
@@ -755,7 +746,6 @@ html.lb-open { overflow: hidden; }
   .clinics { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .proofs { columns: 2; }
   .cards-3 { grid-template-columns: 1fr; }
-  .ctiles { grid-template-columns: 1fr; max-width: 560px; }
 }
 
 /* ---------- 휴대폰 (애플 기준 734px 이하) ---------- */
@@ -853,8 +843,6 @@ html.lb-open { overflow: hidden; }
   .founder-text h2 { font-size: 32px; }
   .facts { gap: 20px 28px; }
   .facts b { font-size: 34px; }
-  .ctiles { margin-top: 40px; padding: 0 12px; gap: 12px; }
-  .ctile { border-radius: 22px; }
 
   .areas li { min-height: 64px; padding: 0 20px; }
   .areas li.on { min-height: 80px; }
