@@ -1,5 +1,5 @@
 // 토브 파트너스 사이트 공통 스크립트 (2026-12-09 리뉴얼)
-// 메뉴 · 첫 화면 등장 (한 번만) · 진행 방식 고정 장면 · '3곳' 장면 · 사진 크게 보기 · 상담 신청 저장 · 방문 집계
+// 메뉴 · 첫 화면 등장 (한 번만) · 홈 광고 영상 · 진행 방식 고정 장면 · '3곳' 장면 · 사진 크게 보기 · 상담 신청 저장 · 방문 집계
 // 기기에서 '움직임 줄이기'를 켜면 모든 움직임 없이 마지막 모습만 보인다
 (() => {
   const $ = (s, el = document) => el.querySelector(s);
@@ -54,27 +54,71 @@
     ? Promise.race([document.fonts.ready, new Promise(r => setTimeout(r, 1200))])
     : Promise.resolve();
 
-  // 홈: 휴대폰이 올라오고 검색창에 '서초치과'가 입력된다 (다른 페이지 첫 화면은 CSS만으로 올라온다)
+  // #자리로 들어온 페이지 (옛 주소 /blog/ → /services/#blog 등): 브라우저가 바로 그 자리로 옮긴 뒤에도
+  // 글꼴 조각이 차례로 뜨며 위쪽 글 높이가 바뀌므로, 페이지 높이가 바뀔 때마다 그 자리를 다시 맞춘다.
+  // 다 불러오고 1.5초 뒤 그만 맞추고 부드럽게 굴리기를 되살린다.
+  // 사용자가 직접 움직였거나, 새로고침 · 뒤로 가기로 브라우저가 전 위치를 되살린 경우는 건드리지 않는다.
+  if (document.documentElement.classList.contains('at-hash')) {
+    const navType = (performance.getEntriesByType && (performance.getEntriesByType('navigation')[0] || {}).type) || 'navigate';
+    let target = null;
+    try { target = document.getElementById(decodeURIComponent(location.hash.slice(1))); } catch (e) { /* 잘못된 # */ }
+    let moved = !target || navType === 'reload' || navType === 'back_forward';
+    const stop = () => { moved = true; };
+    ['wheel', 'touchstart', 'keydown', 'mousedown'].forEach(t => addEventListener(t, stop, { once: true, passive: true }));
+    const align = () => { if (!moved) target.scrollIntoView(); };
+    const ro = 'ResizeObserver' in window ? new ResizeObserver(align) : null;
+    if (ro) ro.observe(document.body);
+    fontsReady.then(align);
+    const done = () => setTimeout(() => {
+      if (ro) ro.disconnect();
+      document.documentElement.classList.remove('at-hash');
+    }, 1500);
+    if (document.readyState === 'complete') done(); else addEventListener('load', done, { once: true });
+  }
+
+  // 홈: 글이 올라오고 광고 영상 휴대폰이 아래에서 올라온다 (다른 페이지 첫 화면은 CSS만으로 올라온다)
   const hero = $('.hero');
-  // 한글 입력 순서 그대로 (자판에서 칠 때 보이는 글자)
-  const seq = ['ㅅ', '서', '섳', '서초', '서촟', '서초치', '서초칙', '서초치고', '서초치과'];
   fontsReady.then(() => {
     if (!hero) return;
     if (reduce) { hero.classList.add('is-in'); return; }
-    hero.classList.add('anim');
     requestAnimationFrame(() => requestAnimationFrame(() => hero.classList.add('is-in')));
-    const out = $('.type-text', hero);
-    let i = 0;
-    const step = () => {
-      out.textContent = seq[i++];
-      if (i < seq.length) { setTimeout(step, 120); return; }
-      setTimeout(() => {
-        hero.classList.add('typed');                      // 덮개를 걷어 실제 캡처가 보이게
-        setTimeout(() => hero.classList.remove('anim'), 700);
-      }, 420);
-    };
-    setTimeout(step, 1150);                               // 휴대폰이 거의 다 올라온 뒤
   });
+
+  /* ---------------- 홈 광고 영상: 소리 없이 자동 재생, 화면 밖이면 멈춤, 일시정지 · 소리 버튼 ---------------- */
+  // '움직임 줄이기'나 데이터 절약을 켠 기기에서는 저절로 틀지 않는다 (재생 버튼으로 튼다)
+  const film = $('.film');
+  if (film) {
+    const ctrl = $('.film-ctrl');
+    const playBtn = $('[data-film="play"]', ctrl), soundBtn = $('[data-film="sound"]', ctrl);
+    film.removeAttribute('controls');                     // 스크립트가 없으면 기본 재생 막대를 쓴다
+    ctrl.hidden = false;
+    let held = reduce || !!(navigator.connection && navigator.connection.saveData);   // 사용자가 멈춤 (또는 저절로 틀지 않음)
+    let seen = false;
+    const sync = () => {
+      const paused = film.paused;
+      playBtn.dataset.state = paused ? 'paused' : 'playing';
+      $('span', playBtn).textContent = paused ? '재생' : '일시정지';
+      playBtn.setAttribute('aria-label', paused ? '광고 영상 재생' : '광고 영상 일시정지');
+      soundBtn.setAttribute('aria-pressed', String(!film.muted));
+      $('span', soundBtn).textContent = film.muted ? '소리 켜기' : '소리 끄기';
+    };
+    const play = () => { const p = film.play(); if (p && p.catch) p.catch(sync); };
+    playBtn.addEventListener('click', () => {
+      if (film.paused) { held = false; play(); } else { held = true; film.pause(); }
+    });
+    soundBtn.addEventListener('click', () => {
+      film.muted = !film.muted;
+      if (!film.muted && film.paused) { held = false; play(); }
+    });
+    ['play', 'pause', 'volumechange'].forEach(t => film.addEventListener(t, sync));
+    if ('IntersectionObserver' in window) {
+      new IntersectionObserver(es => {
+        seen = es[0].isIntersecting;
+        if (seen && !held) play(); else if (!seen && !film.paused) film.pause();
+      }, { threshold: .3 }).observe(film);
+    } else if (!held) play();
+    sync();
+  }
 
   /* ---------------- 진행 방식: 화면 가운데를 지나는 단계에 맞춰 오른쪽 그림이 바뀐다 ---------------- */
   const pin = $('.stage');

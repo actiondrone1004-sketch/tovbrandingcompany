@@ -20,13 +20,15 @@ const TODAY = new Date().toLocaleDateString('sv-SE', { timeZone: 'Asia/Seoul' })
 const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 const plain = s => s.replace(/<br>/g, ' ').replace(/<[^>]+>/g, '').replace(/\s+/g, ' ').trim();
 
-/* ---------------- 서비스 다섯 가지 ---------------- */
+/* ---------------- 서비스 다섯 가지 ----------------
+   2026-12-09: 서비스마다 따로 있던 페이지를 /services/ 한 페이지로 합쳤다 (대표님 요청).
+   path 는 그 페이지 안의 구간. 예전 주소(/website/ 등)는 firebase.json redirects 가 같은 구간으로 보낸다 */
 const SERVICES = [
-  { key: 'website', path: '/website/', name: '웹사이트 상위 노출', short: '웹사이트' },
-  { key: 'place', path: '/place/', name: '플레이스 상위 노출', short: '플레이스' },
-  { key: 'blog', path: '/blog/', name: '블로그 상위 노출', short: '블로그' },
-  { key: 'homepage', path: '/homepage/', name: '원장님 브랜딩 홈페이지', short: '홈페이지' },
-  { key: 'claim', path: '/claim/', name: '보험 청구 컨설팅', short: '보험 청구' }
+  { key: 'website', path: '/services/#website', name: '웹사이트 상위 노출' },
+  { key: 'place', path: '/services/#place', name: '플레이스 상위 노출' },
+  { key: 'blog', path: '/services/#blog', name: '블로그 상위 노출' },
+  { key: 'homepage', path: '/services/#homepage', name: '원장님 브랜딩 홈페이지' },
+  { key: 'claim', path: '/services/#claim', name: '보험 청구 컨설팅' }
 ];
 
 /* ---------------- 자주 묻는 질문 (화면과 구조화 데이터가 같은 글을 쓴다) ---------------- */
@@ -67,6 +69,8 @@ const FAQ = {
   ]
 };
 FAQ.home = [FAQ.common[0], FAQ.common[1], FAQ.common[2], FAQ.common[3]];
+// 서비스 페이지: 서비스마다 하나씩 (전체는 /faq/)
+FAQ.services = [FAQ.website[0], FAQ.website[1], FAQ.place[0], FAQ.blog[0], FAQ.homepage[2], FAQ.claim[1]];
 const FAQ_GROUPS = [['common', '공통'], ...SERVICES.map(s => [s.key, s.name])];
 
 const faqHtml = list => `<div class="faq">${list.map(([q, a]) => `
@@ -89,15 +93,6 @@ const CTA = `<section class="sec sec-dark cta" id="cta">
         <a class="btn btn-light" href="/contact/">상담 신청</a>
         <a class="more more-light" href="tel:${TEL.replace(/-/g, '')}">전화 ${TEL}</a>
       </div>
-    </div>
-  </section>`;
-
-const svcMore = key => `<section class="sec svc-more" aria-labelledby="svc-more-h">
-    <div class="wrap">
-      <h2 class="h3 center" id="svc-more-h">함께 보면 좋은 서비스</h2>
-      <ul class="svc-links">${SERVICES.filter(s => s.key !== key).map(s => `
-        <li><a href="${s.path}"><b>${s.name}</b><span class="more" aria-hidden="true">자세히 보기</span></a></li>`).join('')}
-      </ul>
     </div>
   </section>`;
 
@@ -127,27 +122,17 @@ const serviceLd = s => ({ '@type': 'Service', name: s.name, serviceType: s.name,
 const faqLd = list => ({ '@type': 'FAQPage', mainEntity: list.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })) });
 
 /* ---------------- 페이지 목록 ---------------- */
-const svc = k => SERVICES.find(s => s.key === k);
 const PAGES = [
   { file: 'home.html', path: '/', key: 'home', title: '병원 상위 노출 마케팅 · 토브 파트너스',
     desc: '웹사이트 · 플레이스 · 블로그 상위 노출, 원장님 브랜딩 홈페이지, 보험 청구 컨설팅. 환자가 검색하는 자리에 원장님 병원이 보이게 합니다.',
-    notes: ['share', 'ctr'], capture: true, photos: true, legacyHash: true,
+    notes: ['share', 'ctr'], capture: true, photos: true, legacyHash: true, preload: '/img/ad-video-poster.webp',
     ld: [ORG, { '@type': 'WebSite', '@id': SITE + '/#site', name: '토브 파트너스', url: SITE + '/', inLanguage: 'ko-KR', publisher: { '@id': ORG_ID } }] },
-  { file: 'website.html', path: '/website/', key: 'website', service: 'website', title: '병원 웹사이트 상위 노출 · 토브 파트너스',
-    desc: '‘지역 + 진료과’ 검색의 웹사이트 영역에 원장님 병원 홈페이지가 보이게 합니다. 같은 검색어는 3곳까지만 맡고, 순위는 매일 확인해 그대로 보고합니다.',
-    capture: true },
-  { file: 'place.html', path: '/place/', key: 'place', service: 'place', title: '병원 플레이스 상위 노출 · 네이버 지도 · 토브 파트너스',
-    desc: '네이버 지도에서 병원을 고르는 환자에게 원장님 병원 정보가 빠짐없이 보이게 정비합니다. 가짜 리뷰 · 대가성 리뷰 이벤트는 하지 않습니다.',
-    photos: true },
-  { file: 'blog.html', path: '/blog/', key: 'blog', service: 'blog', title: '병원 블로그 상위 노출 · 토브 파트너스',
-    desc: '환자가 검색하는 증상 · 치료마다 원장님 블로그 글이 답이 되게 씁니다. 대가성 체험단 글은 쓰지 않습니다.',
-    photos: true },
-  { file: 'homepage.html', path: '/homepage/', key: 'homepage', service: 'homepage', title: '원장님 브랜딩 병원 홈페이지 제작 · 토브 파트너스',
-    desc: '병원보다 원장님이 먼저 보이는 홈페이지. 원장님 소개와 진료 페이지를 검색에 나오는 구조로 만듭니다.',
-    photos: true },
-  { file: 'claim.html', path: '/claim/', key: 'claim', service: 'claim', title: '병원 보험 청구 컨설팅 · 토브 파트너스',
-    desc: '청구 누락 · 바뀐 청구 기준 · 삭감 · 반송 건을 함께 봅니다. 진료하지 않은 항목은 청구하지 않습니다.',
-    photos: true },
+  { file: 'services.html', path: '/services/', key: 'services', nav: 'services', title: '서비스 · 병원 상위 노출 · 홈페이지 · 보험 청구 · 토브 파트너스',
+    desc: '웹사이트 · 플레이스 · 블로그 상위 노출, 원장님 브랜딩 홈페이지, 보험 청구 컨설팅. 다섯 가지 서비스의 하는 일과 지키는 기준입니다. 같은 검색어는 3곳까지만 맡습니다.',
+    capture: true, photos: true,
+    ld: [crumbs('서비스', '/services/'),
+      { '@type': 'ItemList', name: '토브 파트너스 서비스', itemListElement: SERVICES.map((s, i) => ({ '@type': 'ListItem', position: i + 1, item: serviceLd(s) })) },
+      faqLd(FAQ.services)] },
   { file: 'cases.html', path: '/cases/', key: 'cases', nav: 'cases', title: '사례 · 덴딜 · 액션드론 · KOK부동산학원 · 토브 파트너스',
     desc: '치과 3,500곳과 함께한 덴탈 플랫폼 덴딜, 5만 명을 가르친 드론 교육 액션드론, KOK부동산학원 홈페이지. 대표가 직접 만들고 키운 사업입니다.',
     ld: [crumbs('사례', '/cases/')] },
@@ -163,25 +148,17 @@ const PAGES = [
   { file: 'admin.html', path: '/admin/', key: 'admin', noCta: true, noindex: true, script: 'admin.js', title: '관리자 · 토브 파트너스', desc: '관리자 화면' },
   { file: '404.html', path: '/404.html', key: 'notfound', noCta: true, noindex: true, title: '페이지를 찾을 수 없습니다 · 토브 파트너스', desc: '주소가 바뀌었을 수 있습니다.' }
 ];
-for (const p of PAGES) {
-  if (!p.service) continue;
-  const s = svc(p.service);
-  p.nav = 'services';
-  p.ld = [serviceLd(s), crumbs(s.name, s.path)];
-}
-
 /* ---------------- 예전 #주소 → 새 주소 (홈에서만, 계약 페이지의 '/#admin' 링크도 여기로 온다) ---------------- */
-const LEGACY_HASH = `<script>(function(){var h=decodeURIComponent(location.hash.slice(1));if(!h)return;var m={search:'/website/',seo:'/website/','search-top':'/website/',work:'/cases/',press:'/cases/#dendeal',about:'/about/',contact:'/contact/',diagnosis:'/contact/',admin:'/admin/'};var t=m[h];if(!t&&h.indexOf('work-')===0)t='/cases/#'+h.slice(5);if(t){location.replace(t);return;}if(/^(home|home-what|home-plans|program|industries|dental-program|mfg-program|startup-program)$|^(expertise|services-)/.test(h))history.replaceState(null,'','/');})();</script>`;
+const LEGACY_HASH = `<script>(function(){var h=decodeURIComponent(location.hash.slice(1));if(!h)return;var m={search:'/services/#website',seo:'/services/#website','search-top':'/services/#website',work:'/cases/',press:'/cases/#dendeal',about:'/about/',contact:'/contact/',diagnosis:'/contact/',admin:'/admin/'};var t=m[h];if(!t&&h.indexOf('work-')===0)t='/cases/#'+h.slice(5);if(t){location.replace(t);return;}if(/^(home|home-what|home-plans|program|industries|dental-program|mfg-program|startup-program)$|^(expertise|services-)/.test(h))history.replaceState(null,'','/');})();</script>`;
 
 /* ---------------- 머리 · 메뉴 · 바닥 ---------------- */
-const NAV = [['services', '서비스', '/#services'], ['cases', '사례', '/cases/'], ['about', '대표', '/about/'], ['faq', '자주 묻는 질문', '/faq/']];
+const NAV = [['services', '서비스', '/services/'], ['cases', '사례', '/cases/'], ['about', '대표', '/about/'], ['faq', '자주 묻는 질문', '/faq/']];
 const cur = (on) => on ? ' aria-current="page"' : '';
 
 function header(p) {
   const links = NAV.map(([k, label, href]) => `<a href="${href}"${cur(p.nav === k)}>${label}</a>`).join('\n      ');
-  const mlinks = [...NAV.filter(([k]) => k !== 'services'), ['contact', '상담 신청', '/contact/']]
+  const mlinks = [...NAV, ['contact', '상담 신청', '/contact/']]
     .map(([k, label, href]) => `<li><a href="${href}"${cur(p.nav === k)}>${label}</a></li>`).join('');
-  const msvc = SERVICES.map(s => `<li><a href="${s.path}"${cur(p.service === s.key)}>${s.name}</a></li>`).join('');
   return `<header class="gnav" id="gnav">
   <div class="gnav-in">
     <a class="brand" href="/">토브 파트너스</a>
@@ -194,17 +171,11 @@ function header(p) {
 </header>
 <div class="mnav" id="mnav" hidden>
   <nav aria-label="모바일 메뉴">
-    <p class="mnav-h">서비스</p>
-    <ul class="mnav-svc">${msvc}</ul>
     <ul class="mnav-main">${mlinks}</ul>
     <a class="mnav-tel" href="tel:${TEL.replace(/-/g, '')}">전화 상담 ${TEL}</a>
   </nav>
 </div>`;
 }
-
-const subnav = p => !p.service ? '' : `<nav class="subnav" aria-label="서비스">
-  <ul class="subnav-in">${SERVICES.map(s => `<li><a href="${s.path}"${cur(p.service === s.key)}>${s.short}</a></li>`).join('')}</ul>
-</nav>`;
 
 function footer(p) {
   const notes = (p.notes || []).map((k, i) => `<li id="fn${i + 1}">${NOTES[k]}</li>`).join('\n      ');
@@ -254,15 +225,13 @@ ${p.noindex ? '<meta name="robots" content="noindex, nofollow">' : `<link rel="c
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="stylesheet" href="/fonts/pretendard.css">
 <link rel="stylesheet" href="/css/site.css">
-${p.legacyHash ? LEGACY_HASH + '\n' : ''}<script>document.documentElement.classList.add('js')</script>${ld}
+${p.preload ? `<link rel="preload" as="image" href="${p.preload}" fetchpriority="high">\n` : ''}${p.legacyHash ? LEGACY_HASH + '\n' : ''}<script>document.documentElement.classList.add('js');if(location.hash)document.documentElement.classList.add('at-hash')</script>${ld}
 </head>
 <body data-page="${p.key}">
 <a class="skip" href="#main">본문 바로가기</a>
 ${header(p)}
-${subnav(p)}
 <main id="main">
 ${body.trim()}
-${p.service ? '  ' + svcMore(p.service) : ''}
 ${p.noCta ? '' : '  ' + CTA}
 </main>
 ${footer(p)}

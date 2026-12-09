@@ -1,23 +1,32 @@
-  <!-- 1. 첫 화면: 휴대폰이 올라오고 검색창에 '서초치과'가 입력된다 (한 번만) -->
+  <!-- 1. 첫 화면: 왼쪽 글, 오른쪽 광고 영상 (원장님 매출 4가지 2안, 53초). 소리 없이 자동 재생하고, 화면 밖으로 나가면 멈춘다.
+       휴대폰 화면에서는 제목 → 영상 → 설명 순서. 원본 영상은 제안서/영상/, 사이트용은 720×1280 으로 줄인 것 -->
   <section class="hero" id="top">
-    <div class="wrap hero-text">
-      <h1 class="hero-title" data-enter>병원 상위 노출</h1>
-      <p class="hero-tag" data-enter>검색하면, 보이는 병원.</p>
-      <p class="hero-sub" data-enter>웹사이트 · 플레이스 · 블로그.<br>환자가 검색하는 자리에 <span class="nw">원장님 병원이 보이게 합니다.</span></p>
-      <div class="hero-cta" data-enter>
-        <a class="btn" href="/contact/">상담 신청</a>
-        <a class="more" href="#services">서비스 보기</a>
+    <div class="hero-in">
+      <div class="hero-head">
+        <h1 class="hero-title" data-enter>병원 상위 노출</h1>
+        <p class="hero-tag" data-enter>검색하면, 보이는 병원.</p>
       </div>
-      <p class="hero-fact" data-enter>웹사이트 상위 노출은 같은 검색어를 3곳까지만 맡습니다.</p>
-    </div>
-    <div class="hero-phone">
-      <div class="phone">
-        <div class="screen">
-          <img src="/img/serp-hero.webp" width="780" height="1400" fetchpriority="high"
-               alt="네이버 모바일에서 서초치과를 검색한 화면. 웹사이트 영역 결과에 금색 테두리를 두었고, 병원 이름은 가렸습니다.">
-          <div class="type-cover" aria-hidden="true"><span class="type-text"></span><i class="caret"></i></div>
-          <div class="result-cover" aria-hidden="true"></div>
+      <div class="hero-film">
+        <div class="phone film-phone">
+          <div class="screen">
+            <video class="film" muted loop playsinline controls preload="none" width="720" height="1280" poster="/img/ad-video-poster.webp"
+                   aria-label="토브 파트너스 광고 영상, 53초, 말소리 없이 배경 음악만 있습니다. 원장님 매출을 올리는 네 가지로 검색 상위 노출, 보험 청구 누락 점검, 청구되는 재료 구성, 원장님 브랜딩 홈페이지를 소개합니다.">
+              <source src="/img/ad-video.mp4" type="video/mp4">
+            </video>
+          </div>
         </div>
+        <div class="film-ctrl" hidden>
+          <button class="film-btn" type="button" data-film="play"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="i-pause" d="M8 5v14M16 5v14"/><path class="i-play" d="M7 4.5v15l12.5-7.5z"/></svg><span>일시정지</span></button>
+          <button class="film-btn" type="button" data-film="sound" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="i-spk" d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path class="i-on" d="M15.5 9a4.5 4.5 0 0 1 0 6M18 6.5a8 8 0 0 1 0 11"/><path class="i-off" d="M16 9.5l5 5M21 9.5l-5 5"/></svg><span>소리 켜기</span></button>
+        </div>
+      </div>
+      <div class="hero-body">
+        <p class="hero-sub" data-enter>웹사이트 · 플레이스 · 블로그.<br>환자가 검색하는 자리에 <span class="nw">원장님 병원이 보이게 합니다.</span></p>
+        <div class="hero-cta" data-enter>
+          <a class="btn" href="/contact/">상담 신청</a>
+          <a class="more" href="/services/">서비스 보기</a>
+        </div>
+        <p class="hero-fact" data-enter>웹사이트 상위 노출은 같은 검색어를 3곳까지만 맡습니다.</p>
       </div>
     </div>
   </section>
@@ -48,13 +57,13 @@
     </div>
   </section>
 
-  <!-- 4. 서비스 다섯 가지: 큰 타일 1 + 2×2 (애플 첫 페이지 타일 방식), 타일마다 서비스 페이지로 -->
+  <!-- 4. 서비스 다섯 가지: 큰 타일 1 + 2×2 (애플 첫 페이지 타일 방식), 타일마다 서비스 페이지(/services/)의 해당 구간으로 -->
   <section class="sec sec-tiles" id="services">
     <div class="wrap">
       <h2 class="center">검색부터 청구까지,<br>다섯 가지 서비스.</h2>
     </div>
     <div class="tiles">
-      <a class="tile tile-hero" href="/website/">
+      <a class="tile tile-hero" href="/services/#website">
         <div class="tile-text">
           <h3>웹사이트 상위 노출</h3>
           <p>‘지역 + 진료과’ 검색의 웹사이트 영역에 <br>원장님 병원 홈페이지를.</p>
@@ -68,7 +77,7 @@
       </a>
 
       <div class="tile-grid">
-        <a class="tile" href="/place/">
+        <a class="tile" href="/services/#place">
           <div class="tile-text">
             <h3>플레이스 상위 노출</h3>
             <p>지도에서 병원을 찾는 환자에게.</p>
@@ -89,7 +98,7 @@
           </div>
         </a>
 
-        <a class="tile" href="/blog/">
+        <a class="tile" href="/services/#blog">
           <div class="tile-text">
             <h3>블로그 상위 노출</h3>
             <p>증상과 치료를 검색하는 환자에게.</p>
@@ -103,7 +112,7 @@
           </div>
         </a>
 
-        <a class="tile" href="/homepage/">
+        <a class="tile" href="/services/#homepage">
           <div class="tile-text">
             <h3>원장님 브랜딩 홈페이지</h3>
             <p>병원보다 원장님이 먼저 보이는 홈페이지.</p>
@@ -117,7 +126,7 @@
           </div>
         </a>
 
-        <a class="tile" href="/claim/">
+        <a class="tile" href="/services/#claim">
           <div class="tile-text">
             <h3>보험 청구 컨설팅</h3>
             <p>진료하고도 놓치는 청구를 찾습니다.</p>

@@ -8,6 +8,13 @@
       "firebase.json",
       "**/.*"
     ],
+    "redirects": [
+      { "regex": "^/website/?$", "destination": "/services/#website", "type": 301 },
+      { "regex": "^/place/?$", "destination": "/services/#place", "type": 301 },
+      { "regex": "^/blog/?$", "destination": "/services/#blog", "type": 301 },
+      { "regex": "^/homepage/?$", "destination": "/services/#homepage", "type": 301 },
+      { "regex": "^/claim/?$", "destination": "/services/#claim", "type": 301 }
+    ],
     "headers": [
       {
         "source": "**",
